@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 import unittest
+from unittest.mock import patch
 import urllib.error
 import urllib.request
 
@@ -119,11 +120,13 @@ class TestServerModes(unittest.TestCase):
             [sys.executable, str(ROOT / "app.py")],
             cwd=str(ROOT),
             env={**__import__("os").environ,
-                 "DEMO_PORT": env_port,
+                 "DEMO_PORT": env_port, "LOOM_MODEL": "", "DEMO_HOST": "127.0.0.1",
+                 "DEMO_MAX_WORKERS": "8", "DEMO_SIMULATE": "0",
                  "LOOM_SERVE_URL": f"http://127.0.0.1:{STUB_PORT}"},
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if not wait_for(f"http://127.0.0.1:{DEMO_PORT}/api/status"):
-            raise unittest.SkipTest("demo backend did not start")
+            cls.tearDownClass()
+            raise AssertionError("demo backend did not start")
 
     @classmethod
     def tearDownClass(cls):
@@ -254,6 +257,120 @@ class TestServerModes(unittest.TestCase):
                 http_json(f"http://127.0.0.1:{DEMO_PORT}/api/probe", body)
             self.assertEqual(cm.exception.code, 400, body)
 
+
+    def _chat(self):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{DEMO_PORT}/api/chat",
+            data=json.dumps({"prompt": "Hello", "max_tokens": 8}).encode(),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return [json.loads(line) for line in r]
+
+    def test_stream_simulation_and_warmup(self):
+        self._start_stub()
+        root = f"http://127.0.0.1:{DEMO_PORT}/api"
+        self.assertEqual(http_json(root + "/status")["backend"], "simulation")
+        events = self._chat()
+        self.assertTrue(events[-1]["done"])
+        self.assertGreater(events[-1]["first"], 0)
+        self.assertIn("Simulated", "".join(e.get("text", "") for e in events))
+        http_json(root + "/reset", {})
+        args = {"concurrency": 1, "max_tokens": 8}
+        http_json(root + "/probe", dict(args, warmup=True))
+        self.assertEqual(http_json(root + "/status")["history"], [])
+        http_json(root + "/probe", args)
+        history = http_json(root + "/status")["history"]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["backend"], "simulation")
+
+    def test_failed_measurement_exits_nonzero(self):
+        import tempfile
+        self._start_stub("--fail-rate", "1")
+        with tempfile.TemporaryDirectory() as folder:
+            out = pathlib.Path(folder) / "failed.json"
+            p = subprocess.run([str(ROOT / "strix-halo/03_measure.sh")], timeout=10,
+                               env={**os.environ, "LOOM_SERVE_URL": f"http://127.0.0.1:{STUB_PORT}",
+                                    "OUT": str(out), "REQUESTS": "1"}, capture_output=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertEqual(json.loads(out.read_text())["failed"], 1)
+
+    def test_nonstream_fallback(self):
+        self._start_stub("--no-stream", "--no-usage")
+        events = self._chat()
+        self.assertIn("stub output", events[0]["text"])
+        self.assertIsNone(events[-1]["first"])
+        self.assertIsNone(events[-1]["rate"])
+
+
+class TestContracts(unittest.TestCase):
+    def setUp(self):
+        import app
+        self.demo = app
+        self.client = app.app.test_client()
+        self.session = self.enterContext(patch.object(app, "_session"))
+        self.session.get.return_value.status_code = 200
+        self.session.get.return_value.headers = {}
+        self.session.get.return_value.json.return_value = {"data": [{"id": "model"}]}
+        self.enterContext(patch.object(app, "local_loom", return_value={}))
+        self.enterContext(patch.object(app, "LOOM_MODEL", None))
+
+    def test_unavailable_models(self):
+        for body in (None, [], {"data": []}, {"data": [1, {}, {"id": "   "}]}):
+            self.session.get.return_value.json.return_value = body
+            self.assertEqual(self.client.get("/api/status").json["mode"], "replay")
+            self.assertEqual(self.client.post("/api/probe", json={}).json["mode"], "replay")
+        self.session.post.assert_not_called()
+
+    def test_missing_requested_model(self):
+        with patch.object(self.demo, "LOOM_MODEL", "missing"):
+            self.assertEqual(self.client.get("/api/status").json["mode"], "replay")
+
+    def test_invalid_json_never_starts_work(self):
+        for body in ("bad", "null", "[]", "0", "false", '{"concurrency":true}', '{"max_tokens":1.5}'):
+            self.assertEqual(self.client.post("/api/probe", data=body,
+                                              content_type="application/json").status_code, 400)
+        self.session.post.assert_not_called()
+
+    def test_invalid_completion(self):
+        self.session.post.return_value.status_code = 200
+        for body in (None, {}, {"error": "failed"}, {"choices": []}):
+            self.session.post.return_value.json.return_value = body
+            self.assertFalse(self.demo.one_request("model", "hi", 8)["ok"])
+
+    def test_median_and_partial_usage(self):
+        records = [dict(ok=True, elapsed=i, output_tok_s=10 if i > 1 else None,
+                        prompt_tokens=4, completion_tokens=10 if i > 1 else None)
+                   for i in range(1, 5)]
+        with patch.object(self.demo, "one_request", side_effect=records):
+            d = self.demo.run_probe(4, 20, 16)
+        self.assertEqual(d["latency_p50"], 2.5)
+        self.assertEqual(d["latency_max"], 4)
+        self.assertEqual(d["usage_samples"], 3)
+        self.assertIsNone(d["aggregate_output_tok_s"])
+        self.assertIsNone(d["mean_output_tok_s"])
+
+    def test_changed_target_and_busy(self):
+        self.assertEqual(self.client.post("/api/chat", json={
+            "target": ["old", "simulation"], "prompt": "hi"}).status_code, 409)
+        with self.demo._busy:
+            self.assertEqual(self.client.post("/api/probe", json={}).status_code, 409)
+            self.assertEqual(self.client.post("/api/chat", json={"prompt": "hi"}).status_code, 409)
+        self.session.post.assert_not_called()
+
+    def test_split_weight_metadata(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            from host_info import weight_info
+            part = pathlib.Path(folder) / "model-Q4_K_M-00001-of-00002.gguf"
+            part.write_bytes(b"sample")
+            self.assertEqual(weight_info([part]), {})
+            other = part.with_name("model-Q4_K_M-00002-of-00002.gguf")
+            other.write_bytes(b"abcd")
+            self.assertEqual(weight_info([part, other]), {"quant": "Q4_K_M", "weight_bytes": 10})
+
+    def test_standalone_in_sync(self):
+        from scripts.build_standalone import build
+        self.assertEqual(build(), (ROOT / "dist/hrx-loom-demo.html").read_text())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

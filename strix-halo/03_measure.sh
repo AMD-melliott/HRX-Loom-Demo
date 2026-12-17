@@ -19,7 +19,7 @@ OUT="${OUT:-$PWD/measurement.json}"
 
 echo "==> probing $LOOM_SERVE_URL"
 
-if ! curl -fsS "$LOOM_SERVE_URL/v1/models" >/dev/null 2>&1; then
+if ! curl --connect-timeout 2 --max-time 5 -fsS "$LOOM_SERVE_URL/v1/models" >/dev/null 2>&1; then
   cat >&2 <<EOF
 !! No loom-serve answering on $LOOM_SERVE_URL/v1/models
 
@@ -37,7 +37,7 @@ fi
 # model registers, so wait briefly for an id instead of failing on the first try.
 MODEL=""
 for _ in $(seq 1 30); do
-  MODEL=$(curl -fsS "$LOOM_SERVE_URL/v1/models" \
+  MODEL=$(curl --connect-timeout 2 --max-time 5 -fsS "$LOOM_SERVE_URL/v1/models" \
     | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print((d.get("data") or [{}])[0].get("id",""))' || true)
   [ -n "$MODEL" ] && break
   sleep 1
@@ -61,6 +61,7 @@ prompt = ("The quick brown fox jumps over the lazy dog. " * 20 +
           "\n\nIn one sentence, summarise the text above.")
 
 records = []
+simulated = False
 for i in range(n):
     body = json.dumps({
         "model": model,
@@ -73,8 +74,11 @@ for i in range(n):
     t0 = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
+            simulated |= r.headers.get("X-Demo-Simulation") == "1"
             payload = json.load(r)
         dt = time.perf_counter() - t0
+        if payload.get("error") or not payload["choices"][0]["message"]["content"].strip():
+            raise ValueError("missing assistant response")
         usage = payload.get("usage") or {}
         ct = usage.get("completion_tokens")
         # Absent usage stays None. A server that does not report token counts
@@ -94,6 +98,7 @@ rates = [r["tok_s"] for r in good if r["tok_s"] is not None]
 summary = {
     "measured_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     "server": url,
+    "simulation": simulated,
     "model": model,
     "requests": n,
     "succeeded": len(good),
@@ -108,23 +113,16 @@ summary = {
 }
 
 print()
-print("==> summary")
+print("==> SIMULATION — synthetic measurements" if simulated else "==> summary")
 for k in ("succeeded", "failed", "latency_p50", "latency_min", "latency_max", "mean_tok_s"):
     print(f"    {k:<14}: {summary[k] if summary[k] is not None else '—'}")
 
 with open(out, "w", encoding="utf-8") as f:
     json.dump(summary, f, indent=1)
 print(f"\n    wrote {out}")
+if not good:
+    sys.exit("No requests succeeded")
 PY
 
-cat <<EOF
-
-For a real comparison against llama.cpp ROCm, use loom-skills rather than this
-script:
-
-  > /loom Benchmark this port against llama.cpp and write the report.
-
-To drive the demo UI against this server:
-
-  LOOM_SERVE_URL=$LOOM_SERVE_URL python3 ../app.py
-EOF
+echo "To drive the demo UI, run this from the repository root:"
+echo "  LOOM_SERVE_URL=$LOOM_SERVE_URL ./demo.sh connect"

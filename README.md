@@ -1,72 +1,108 @@
-# HRX Loom — capability demo
+# HRX Loom capability demo
 
-An internal-technical demo of **HRX Loom**: AMD's experimental compiler, runtime
-and serving stack where model support and optimization live *outside* the
-inference engine, and where ports are driven by a coding agent via
-[`loom-skills`](https://github.com/loom-fun/loom-skills).
-
-The demo has two halves:
-
-- a **browser demo** that runs anywhere, with no GPU, built on the real
-  published loom-fun benchmark catalog (51 models, 9 workloads, every number
-  linked to the CI run that produced it);
-- **runnable scripts** for a real Strix Halo box, so the same UI can show
-  measurements from your own hardware instead of published figures.
-
----
+Use the browser to send a prompt to a local inference server, watch the demo
+host's sensors and measure how response time and throughput change with
+concurrency. The other screens explain HRX Loom's compiler, model packages
+and agent workflow. The published benchmark catalog is available offline.
 
 ## Quick start
 
-### Rehearsal — no GPU, no network
+From the repository root, set up the UI environment once.
 
 ```bash
-pip install flask requests
-python3 app.py
-# open http://127.0.0.1:5000
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+./demo.sh simulate
 ```
 
-The backend probes for a `loom-serve` on `127.0.0.1:8080`. With none running it
-starts in **replay** mode and labels every figure as published AMD data.
+Open http://127.0.0.1:5000. **Simulation** uses the included CPU-only stub.
+Responses and timing are synthetic. The demo host's sensor readings are real.
+Stop the launcher with Ctrl+C. If you use uv, the equivalent one-command rehearsal is
+`uv run --no-project --with-requirements requirements.txt ./demo.sh simulate`.
 
-There is also a zero-dependency build — a single HTML file, no Python at all:
+For a zero-dependency rehearsal, open [the standalone file](dist/hrx-loom-demo.html).
+It starts on Performance in permanent replay mode. Rebuild with
+`python3 scripts/build_standalone.py` after editing the UI or catalog.
 
-```bash
-python3 scripts/build_standalone.py
-# open dist/hrx-loom-demo.html in any browser
-```
+### Live on Strix Halo
 
-That build is permanently in replay mode and says so. Use it when the room has
-no network and you do not want to run a server.
-
-### Live — against a real Strix Halo box
+These commands download weights and start GPU inference. Use them when the GPU
+is free. In terminal one, starting at the repository root, run
 
 ```bash
 cd strix-halo
-./01_install_loom.sh                                    # hrx-loom==0.3.0 into ~/loom/.venv
+./01_install_loom.sh
 source ~/loom/.venv/bin/activate
 ./02_fetch_and_serve.sh loom-fun/bartowski-Qwen2.5-0.5B-Instruct-loom
-# in another terminal:
-./03_measure.sh                                         # sanity check + small measurement
-
-# then point the demo at it
-LOOM_SERVE_URL=http://127.0.0.1:8080 python3 app.py
 ```
 
-The provenance bar flips to **live** and the "measure on the demo host" panel
-unlocks. Published catalog numbers stay on screen but stay labelled published.
+In terminal two, from the repository root with the UI environment installed, run
 
----
+```bash
+./strix-halo/03_measure.sh
+./demo.sh connect
+```
 
-## What the four screens argue
+To reuse a fetched package later, run **only** the following command from the
+repository root. This launcher starts both services and stops its child server on exit.
 
-| # | Screen | The point |
-|---|---|---|
-| 01 | **The stack** | A port is a *model package*, not an engine patch. Shows the compile path (one source → ELF / HSACO / SPIR-V / Wasm / NPU) and the published serve settings for any of the 51 ports. |
-| 02 | **The agent loop** | Port → Measure → Optimize → Report, with the real script names. The roofline step is what stops the agent burning a budget on an unreachable target, and the card generator refuses numbers without evidence. |
-| 03 | **Evidence** | The published benchmark data, wins *and* losses, each row linking to its GitHub Actions run. Live measurement panel when a server is attached. |
-| 04 | **What it unlocks** | The engine-maintainer bottleneck, the 13 validation gates across the catalog, and an explicit list of what this demo does not show. |
+```bash
+./demo.sh serve "$PWD/strix-halo/loom-models/bartowski-Qwen2.5-0.5B-Instruct-loom/model.json"
+```
 
----
+### Presenting the demo
+
+1. **Live inference** accepts one prompt at a time. Try the presets or type your own.
+   The app requests streaming with usage, retries without usage options on HTTP
+   400/422, then falls back to a regular completion if streaming is rejected.
+   First content measures time until the first nonempty text chunk arrives at
+   Flask. End-to-end rate divides reported output tokens by total elapsed time.
+   Stop closes the browser stream. The server may continue processing until it
+   detects the disconnect. Prompts and answers are not saved in run history.
+2. **Performance** runs one non-streamed burst or one excluded warmup followed
+   by 1, 2, 4 and 8 simultaneous requests up to the worker cap. The input and
+   output counts are totals over successful requests. Missing output counts
+   suppress both rates. Export the last 20 bursts as JSON or CSV before exiting.
+   History is shared across tabs and resets when the app stops. The separate
+   catalog covers 51 models and nine workloads, with links to CI runs.
+3. **Under the hood** shows the compile path and published package settings.
+4. **The agent loop** explains porting, measurement, optimization and validation.
+
+The backend checks for a nonempty model list and honors `LOOM_MODEL`. The UI
+checks again every three seconds while idle. A Linux IPv4 loopback listener
+owned by a `loom-serve` executable is labeled **local Loom**. Other reachable
+servers are labeled **compatible API**. That label alone cannot establish the
+engine, location or accelerator. The stub declares itself with a simulation header.
+Only connect trusted endpoints. The UI has no authentication.
+
+The sensor panel samples Linux procfs and the first AMD DRM device every
+1.5 seconds while the page is visible. System memory is OS-visible total
+minus available memory. On Barlow the CPU and GPU share that memory.
+PPT is a host sensor reading, not an energy estimate for a request.
+GPU device flags, venv version, mapped GGUF file sizes and filename-derived
+quantization are best effort. Ambiguous or unavailable readings show —.
+
+### Choosing a matched llama.cpp comparison
+
+The following are **published candidates** from the bundled 2026-11-13
+catalog. All three packages include a drafter. The baseline is llama.cpp
+ROCm build b1374. Validate the result on Barlow before presenting a speedup.
+
+| Model · Q4_K_M | Weights | Loom decode tok/s | llama.cpp decode tok/s | Ratio |
+|---|---:|---:|---:|---:|
+| [Gemma 4 12B](https://github.com/loom-fun/loom-skills/actions/runs/43376548212/job/131724300399) | 7.1 GB | 52.3 | 29.7 | 1.76× |
+| [Qwen3-Coder-30B-A3B-Instruct](https://github.com/loom-fun/loom-skills/actions/runs/43390795404/job/131769975653) | 18.0 GB | 68.0 | 28.9 | 2.35× |
+| [Ornith 1.5 122B](https://github.com/loom-fun/loom-skills/actions/runs/43392400146/job/131775276661) | 78.9 GB | 27.7 | 10.2 | 2.72× |
+
+Start with `loom-fun/ggml-org-Qwen3-Coder-30B-A3B-Instruct-loom` and the
+same `Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf` in stock llama.cpp.
+Record the file hash, server versions, accelerator backend, context, chat
+template, sampling settings and draft settings. Check both ROCm and Vulkan
+when available. Warm both engines, then alternate isolated runs of the same
+prompt. Use the same output cap and report actual token counts. Concurrent
+execution on one shared GPU would confound the comparison. A future side-by-side
+view can replay the isolated streams with their original timings. Disclose
+any speculative decoding advantage and retain losses as well as wins.
 
 ## Configuration
 
@@ -75,6 +111,9 @@ unlocks. Published catalog numbers stay on screen but stay labelled published.
 | `LOOM_SERVE_URL` | `http://127.0.0.1:8080` | where to look for a `loom-serve` |
 | `LOOM_MODEL` | first id the server lists | model to exercise in live mode |
 | `DEMO_MAX_WORKERS` | `8` | hard cap on concurrent probe requests |
+| `DEMO_PYTHON` | .venv/bin/python or python3 | UI interpreter for demo.sh |
+| `LOOM_PORT` | 8080 | launcher-managed Loom port in serve mode |
+| `DEMO_STUB_PORT` | 8099 | isolated simulation port |
 | `DEMO_PORT` | `5000` | port for the demo itself |
 | `DEMO_HOST` | `127.0.0.1` | interface the demo listens on; `0.0.0.0` exposes the probe button (real GPU load) to the network |
 
@@ -83,7 +122,10 @@ unlocks. Published catalog numbers stay on screen but stay labelled published.
 ## Layout
 
 ```
-app.py                        backend; live probe + replay fallback
+demo.sh                       connect, simulate or serve a fetched package
+app.py                        Flask routes, readiness and burst measurements
+inference.py                  completion validation and streaming relay
+host_info.py                  Linux host readings and local process identification
 data/catalog.json             extracted published catalog (built, not hand-written)
 frontend/                     index.html, styles.css, app.js — no CDN, no build step
 scripts/build_catalog.py      loom-data.js -> catalog.json  (read its docstring)
@@ -92,7 +134,7 @@ strix-halo/01_install_loom.sh install the SDK, with preflight checks
 strix-halo/02_fetch_and_serve.sh  fetch a package and serve it
 strix-halo/03_measure.sh      sanity check + small end-to-end measurement
 tests/fake_loom_serve.py      protocol-accurate stub — no real inference
-tests/test_demo.py            15 regression checks
+tests/test_demo.py            catalog, API, streaming and replay checks
 ```
 
 Rebuild the catalog from a fresh upstream snapshot:
@@ -130,8 +172,8 @@ Confirmed against the HRX Loom quickstart, the loom-dev site and the
 - Not every OpenAI field is honored: 0.1.0 returns HTTP 400 for `stop` and
   `user`, among others; 0.2.0 and 0.3.0 accept `stop`, penalties, `n` and
   `logprobs` but do not apply them. 0.3.0 returns HTTP 400 when a request has
-  no `model`. The demo only sends `model`, `messages`, `max_tokens` and
-  `temperature`.
+  no `model`. The burst test sends `model`, `messages`, `max_tokens` and
+  `temperature`. Interactive prompts also try streaming options.
 - `POST /v1/chat/completions`, `GET /v1/models`.
 - Stage scripts `loom-port-llm/port.sh`, `qualify.sh`, `finalize.sh`; nine
   skills; thirteen validation gates.
@@ -148,7 +190,7 @@ Confirmed against the HRX Loom quickstart, the loom-dev site and the
   loom-dev catalog and the cards' quick starts. Do not quote the rest of the
   schema from this demo.
 - **Version pinning.** `01_install_loom.sh` pins `hrx-loom[hf]==0.3.0`, the
-  current release. The loom-fun cards refreshed on `main` from 2026-12-01
+  release tested in December 2026. The loom-fun cards refreshed on `main` from 2026-12-01
   target 0.3.0, and the demo's default card serves on both 0.2.0 and 0.3.0. A
   few cards' quick starts still say 0.2.0 and `--parameter_mode=preload`: on
   0.3.0 drop that flag, because with it `loom-serve` prints `ready` but serves
@@ -194,11 +236,10 @@ otherwise show as a confident `0 tok/s`.
 
 ### How to read the live numbers
 
-Live measurements are **end-to-end and non-streamed**: an average output rate
+Performance bursts are **end-to-end and non-streamed**: an average output rate
 over the whole response. They are *not* time-to-first-token, *not* a
 steady-state decode rate, and *not* comparable to the catalog's prefill/decode
-split. Separating those needs token-level streaming timestamps, which this demo
-does not do. For a real comparison against llama.cpp ROCm, use the
+split. The interactive screen times first content separately when streaming is available. For a real comparison against llama.cpp ROCm, use the
 `loom-benchmark` skill, which takes a proper baseline and runs the gates.
 
 ### Framing caveats
@@ -235,11 +276,9 @@ tokens if such a skill lands.
 python3 tests/test_demo.py
 ```
 
-15 checks: catalog extraction (devlab preference, no fabricated parity,
-regressions retained, provenance URLs present) and server behaviour (replay
-when nothing is listening, replay responses carrying no metric fields at all,
-live detection, worker cap enforcement, absent-usage handling, failure
-counting). All pass against the stub.
+Run with the UI dependencies installed. Tests use loopback servers on 5099 and
+8099. Override `DEMO_TEST_PORT` and `DEMO_TEST_STUB_PORT` if needed. Stop any
+simulation on 8099 before testing. No GPU or external endpoint is needed.
 
 ## Sources
 

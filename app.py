@@ -2,21 +2,9 @@
 """
 HRX Loom capability demo - backend.
 
-Two modes, never blended:
-
-  REPLAY  No loom-serve reachable. Everything on screen is the PUBLISHED
-          loom-fun catalog (51 models, generated 2026-11-13), carried in
-          data/catalog.json with each number's GitHub Actions run URL.
-          Nothing is presented as measured here.
-
-  LIVE    A loom-serve is answering on LOOM_SERVE_URL. The demo drives real
-          chat completions against it and reports what IT measured on THIS
-          box. Published catalog numbers stay visible for comparison but
-          remain labelled as published.
-
-The mode is decided per-tick by probing the server and is always reported in
-the payload as `mode`, so the frontend can never show a rehearsal run as if it
-were hardware.
+The catalog is always published data. Reachability, model readiness and
+local process identity are checked independently. Simulation is explicitly
+marked in the UI and measurement history.
 
 Env vars:
   LOOM_SERVE_URL   default http://127.0.0.1:8080   (loom-serve's documented port)
@@ -35,7 +23,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
-from flask import Flask, jsonify, request, send_from_directory
+from host_info import hardware, local_loom
+from inference import chat, content, tokens
+from flask import Response, Flask, jsonify, request, send_from_directory
 
 ROOT = pathlib.Path(__file__).parent
 FRONTEND = ROOT / "frontend"
@@ -43,7 +33,7 @@ DATA = ROOT / "data"
 
 LOOM_SERVE_URL = os.environ.get("LOOM_SERVE_URL", "http://127.0.0.1:8080").rstrip("/")
 LOOM_MODEL = os.environ.get("LOOM_MODEL") or None
-MAX_WORKERS = int(os.environ.get("DEMO_MAX_WORKERS", "8"))
+MAX_WORKERS = max(1, int(os.environ.get("DEMO_MAX_WORKERS", "8")))
 DEMO_PORT = int(os.environ.get("DEMO_PORT", "5000"))
 # Loopback by default: /api/probe drives real GPU load and has no auth.
 DEMO_HOST = os.environ.get("DEMO_HOST", "127.0.0.1")
@@ -54,6 +44,7 @@ CONNECT_TIMEOUT = 3.0
 READ_TIMEOUT = 60.0
 
 app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 128 * 1024
 
 # requests' default connection pool is 10; size it to the worker cap so a
 # burst does not silently serialise behind the pool.
@@ -65,10 +56,10 @@ _session.mount("http://", _adapter)
 _session.mount("https://", _adapter)
 
 _lock = threading.Lock()
+_busy = threading.Lock()
 _state = {
-    "probe": None,           # last live probe result, or None
-    "probe_running": False,
-    "history": [],           # list of completed live probes
+    "probe": None,           # last completed burst, including simulation
+    "history": [],           # excludes warmups
 }
 
 
@@ -99,8 +90,22 @@ def discover_server():
         if r.status_code != 200:
             return False, {"reason": f"/v1/models returned HTTP {r.status_code}"}
         payload = r.json()
-        ids = [m.get("id") for m in payload.get("data", []) if m.get("id")]
-        return True, {"models": ids}
+        data = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(data, list):
+            return False, {"reason": "invalid model list"}
+        ids = [m["id"] for m in data if isinstance(m, dict)
+               and isinstance(m.get("id"), str) and m["id"].strip()]
+        if not ids:
+            return False, {"reason": "waiting for a model"}
+        if LOOM_MODEL and LOOM_MODEL not in ids:
+            return False, {"reason": "configured model unavailable"}
+        simulated = r.headers.get("X-Demo-Simulation") == "1"
+        if os.getenv("DEMO_SIMULATE") == "1" and not simulated:
+            return False, {"reason": "expected the simulation server"}
+        local = {} if simulated else local_loom(LOOM_SERVE_URL)
+        backend = "simulation" if simulated else ("local Loom" if local else "compatible API")
+        return True, {"models": ids, "model": LOOM_MODEL or ids[0],
+                      "backend": backend, **local}
     except requests.RequestException as e:
         return False, {"reason": type(e).__name__}
     except ValueError:
@@ -132,9 +137,9 @@ def one_request(model: str, prompt: str, max_tokens: int):
         if r.status_code != 200:
             return {"ok": False, "error": f"HTTP {r.status_code}", "elapsed": elapsed}
         body = r.json()
-        usage = body.get("usage") or {}
-        completion_tokens = usage.get("completion_tokens")
-        prompt_tokens = usage.get("prompt_tokens")
+        content(body)
+        completion_tokens = tokens(body, "completion_tokens")
+        prompt_tokens = tokens(body, "prompt_tokens")
         return {
             "ok": True,
             "elapsed": elapsed,
@@ -143,22 +148,22 @@ def one_request(model: str, prompt: str, max_tokens: int):
             # None, not 0, when the server did not report usage - an absent
             # token count must not read as a measured zero rate.
             "output_tok_s": (completion_tokens / elapsed
-                             if completion_tokens and elapsed > 0 else None),
+                             if completion_tokens is not None and elapsed > 0 else None),
         }
-    except requests.RequestException as e:
+    except (requests.RequestException, ValueError) as e:
         return {"ok": False, "error": type(e).__name__,
                 "elapsed": time.perf_counter() - started}
 
 
-def run_probe(concurrency: int, prompt_tokens_approx: int, max_tokens: int):
+def run_probe(concurrency: int, prompt_tokens_approx: int, max_tokens: int, expected=None):
     """Drive a bounded burst of real requests and summarise what came back."""
     ok, info = discover_server()
     if not ok:
         return {"mode": "replay", "reason": info.get("reason")}
 
-    model = LOOM_MODEL or (info["models"][0] if info.get("models") else None)
-    if not model:
-        return {"mode": "replay", "reason": "server listed no models"}
+    model = info["model"]
+    if expected and expected != [model, info["backend"]]:
+        return {"mode": "replay", "reason": "backend changed during experiment"}
 
     concurrency = max(1, min(concurrency, MAX_WORKERS))
     # A crude but honest way to vary prompt length: repeat a filler sentence.
@@ -177,28 +182,33 @@ def run_probe(concurrency: int, prompt_tokens_approx: int, max_tokens: int):
     failed = len(results) - len(good)
     latencies = sorted(r["elapsed"] for r in good)
     rates = [r["output_tok_s"] for r in good if r["output_tok_s"] is not None]
-    total_completion = sum(r.get("completion_tokens") or 0 for r in good)
 
-    def pct(p):
-        if not latencies:
-            return None
-        k = min(len(latencies) - 1, int(round((p / 100) * (len(latencies) - 1))))
-        return round(latencies[k], 3)
+    def total(field):
+        values = [r[field] for r in good]
+        return sum(values) if values and None not in values else None
 
+    total_completion = total("completion_tokens")
     return {
         "mode": "live",
         "server": LOOM_SERVE_URL,
         "model": model,
+        "backend": info["backend"],
+        "version": info.get("version"),
+        "prompt_tokens_approx": prompt_tokens_approx,
+        "max_tokens": max_tokens,
+        "prompt_tokens": total("prompt_tokens"),
+        "completion_tokens": total_completion,
+        "usage_samples": len(rates),
         "concurrency": concurrency,
         "max_workers": MAX_WORKERS,
         "requests": len(results),
         "failed": failed,
         "wall_seconds": round(wall, 3),
-        "latency_p50": pct(50),
-        "latency_p99": pct(99),
-        "mean_output_tok_s": round(statistics.mean(rates), 1) if rates else None,
+        "latency_p50": round(statistics.median(latencies), 3) if latencies else None,
+        "latency_max": round(max(latencies), 3) if latencies else None,
+        "mean_output_tok_s": round(statistics.mean(rates), 1) if rates and len(rates) == len(good) else None,
         "aggregate_output_tok_s": (round(total_completion / wall, 1)
-                                   if total_completion and wall > 0 else None),
+                                   if total_completion is not None and wall > 0 else None),
         "measurement_note": (
             "End-to-end, non-streamed. Average output rate over the whole "
             "response; not a TTFT or steady-state decode figure."
@@ -214,6 +224,8 @@ def run_probe(concurrency: int, prompt_tokens_approx: int, max_tokens: int):
 @app.get("/api/status")
 def api_status():
     ok, info = discover_server()
+    with _lock:
+        last, history = _state["probe"], _state["history"]
     return jsonify({
         "mode": "live" if ok else "replay",
         "loom_serve_url": LOOM_SERVE_URL,
@@ -222,8 +234,15 @@ def api_status():
         "max_workers": MAX_WORKERS,
         "catalog_generated": CATALOG.get("generated"),
         "catalog_models": CATALOG.get("model_count"),
-        "last_probe": _state["probe"],
-        "probe_running": _state["probe_running"],
+        "last_probe": last,
+        "probe_running": _busy.locked(),
+        "backend": info.get("backend"),
+        "model": info.get("model"),
+        "version": info.get("version"),
+        "device": info.get("device"),
+        "quant": info.get("quant") if len(info.get("models", [])) == 1 else None,
+        "weight_bytes": info.get("weight_bytes") if len(info.get("models", [])) == 1 else None,
+        "history": history,
     })
 
 
@@ -232,43 +251,73 @@ def api_catalog():
     return jsonify(CATALOG)
 
 
+@app.get("/api/hardware")
+def api_hardware():
+    return jsonify(hardware())
+
+
+def valid_target(body):
+    target = body.get("target")
+    return target is None or (isinstance(target, list) and len(target) == 2
+                              and all(isinstance(x, str) for x in target))
+
+
+@app.post("/api/chat")
+def api_chat():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not valid_target(body):
+        return jsonify(error="Expected a JSON object"), 400
+    prompt = body.get("prompt")
+    limit = body.get("max_tokens", 256)
+    if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8192:
+        return jsonify(error="Enter a prompt of up to 8192 characters"), 400
+    if type(limit) is not int or not 1 <= limit <= 2048:
+        return jsonify(error="Invalid output limit"), 400
+    ok, info = discover_server()
+    if not ok:
+        return jsonify(error=info["reason"]), 503
+    if body.get("target") and body["target"] != [info["model"], info["backend"]]:
+        return jsonify(error="Backend changed. Check the model and try again."), 409
+    if not _busy.acquire(blocking=False):
+        return jsonify(error="Another run is in progress"), 409
+    payload = {"model": info["model"], "messages": [{"role": "user", "content": prompt}],
+               "temperature": 0, "max_tokens": limit}
+    response = Response(chat(_session, LOOM_SERVE_URL + "/v1/chat/completions",
+                             payload, (CONNECT_TIMEOUT, READ_TIMEOUT)),
+                        mimetype="application/x-ndjson", headers={"Cache-Control": "no-store"})
+    response.call_on_close(_busy.release)
+    return response
+
+
 @app.post("/api/probe")
 def api_probe():
-    """Run one bounded live measurement burst against a real loom-serve."""
-    with _lock:
-        if _state["probe_running"]:
-            return jsonify({"error": "a probe is already running"}), 409
-        _state["probe_running"] = True
-
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not valid_target(body):
+        return jsonify(error="Expected a JSON object"), 400
+    values = [body.get("concurrency", 4), body.get("prompt_tokens", 200),
+              body.get("max_tokens", 128)]
+    if any(type(v) is not int or v < 1 for v in values):
+        return jsonify(error="Probe parameters must be positive integers"), 400
+    if type(body.get("warmup", False)) is not bool:
+        return jsonify(error="Invalid warmup flag"), 400
+    if not _busy.acquire(blocking=False):
+        return jsonify(error="Another run is in progress"), 409
     try:
-        body = request.get_json(silent=True) or {}
-        if not isinstance(body, dict):
-            return jsonify({"error": "request body must be a JSON object"}), 400
-        try:
-            concurrency = int(body.get("concurrency", 4))
-            prompt_tokens = max(1, min(int(body.get("prompt_tokens", 200)), 32768))
-            max_tokens = max(1, min(int(body.get("max_tokens", 128)), 4096))
-        except (TypeError, ValueError):
-            return jsonify({"error": "concurrency, prompt_tokens and max_tokens "
-                                     "must be integers"}), 400
-        result = run_probe(
-            concurrency=concurrency,
-            prompt_tokens_approx=prompt_tokens,
-            max_tokens=max_tokens,
-        )
-        with _lock:
-            _state["probe"] = result
-            if result.get("mode") == "live":
-                _state["history"].append(result)
-                _state["history"] = _state["history"][-20:]
+        result = run_probe(values[0], min(values[1], 32768), min(values[2], 4096),
+                           body.get("target"))
+        if result["mode"] == "live" and not body.get("warmup"):
+            with _lock:
+                _state["probe"] = result
+                _state["history"] = (_state["history"] + [result])[-20:]
         return jsonify(result)
     finally:
-        with _lock:
-            _state["probe_running"] = False
+        _busy.release()
 
 
 @app.post("/api/reset")
 def api_reset():
+    if not isinstance(request.get_json(silent=True), dict):
+        return jsonify(error="Expected a JSON object"), 400
     with _lock:
         _state["probe"] = None
         _state["history"] = []
@@ -294,10 +343,10 @@ if __name__ == "__main__":
           f"published {CATALOG.get('generated')}")
     print(f"  loom-serve   : {LOOM_SERVE_URL}")
     if ok:
-        print(f"  mode         : LIVE - server hosting {info.get('models')}")
+        print(f"  mode         : {info['backend']} - hosting {info.get('models')}")
     else:
         print(f"  mode         : REPLAY - no server ({info.get('reason')})")
-        print("                 All figures shown are PUBLISHED, not measured here.")
+        print("                 Catalog benchmarks are published. Host readings are separate.")
     print(f"  open         : http://{'127.0.0.1' if DEMO_HOST in ('0.0.0.0', '::') else DEMO_HOST}:{DEMO_PORT}")
     if DEMO_HOST not in ("127.0.0.1", "localhost", "::1"):
         print(f"  WARNING      : listening on {DEMO_HOST}; /api/probe is reachable from the network")

@@ -26,17 +26,49 @@
     </div>
   </div>
   <nav class="tabs" id="tabs">
-    <button class="tab is-active" data-screen="stack"><b>01</b> The stack</button>
-    <button class="tab" data-screen="loop"><b>02</b> The agent loop</button>
-    <button class="tab" data-screen="evidence"><b>03</b> Evidence</button>
-    <button class="tab" data-screen="unlock"><b>04</b> What it unlocks</button>
+    <button class="tab is-active" data-screen="inference"><b>01</b> Live inference</button>
+    <button class="tab" data-screen="evidence"><b>02</b> Performance</button>
+    <button class="tab" data-screen="stack"><b>03</b> Under the hood</button>
+    <button class="tab" data-screen="loop"><b>04</b> The agent loop</button>
   </nav>
 </header>
 
 <main>
+<section class="screen is-active" id="screen-inference">
+  <div class="workbench">
+    <div class="panel conversation">
+      <div class="panel-head"><span>Ask the model</span><span class="faint">Single turn · temperature 0</span></div>
+      <form id="ask">
+        <div class="presets">
+          <button type="button">Explain unified memory</button>
+          <button type="button">Write Python</button>
+          <button type="button">Tell a story</button>
+        </div>
+        <textarea id="prompt" aria-label="Prompt" rows="4" maxlength="8192" required>Explain how unified memory helps a laptop run a large language model. Give one concrete example in under 100 words.</textarea>
+        <div class="actions">
+          <label>Max output tokens <input id="limit" type="number" value="256" min="1" max="2048" required></label>
+          <button type="button" id="stop" class="secondary" hidden>Stop</button>
+          <button class="btn" id="generate" disabled>Generate ↗</button>
+        </div>
+      </form>
+      <div class="panel-head"><span>Response</span><span id="answerSource" class="faint"></span></div>
+      <div id="answer" tabindex="0"></div>
+      <div id="chatState" role="status"></div>
+      <div class="readouts" id="chatMetrics"></div>
+    </div>
+    <aside class="panel machine">
+      <div class="panel-head"><span>Inference backend</span><span id="kind" class="badge">checking</span></div>
+      <h2 id="model">Checking for a model…</h2>
+      <div id="modelInfo"></div>
+      <div class="panel-head"><span>Demo host</span><span id="hostname" class="faint"></span></div>
+      <div id="hardware">Waiting for host readings…</div>
+      <p class="panel-lede" id="hardwareNote">Host-wide readings include other applications.</p>
+    </aside>
+  </div>
+</section>
 
 <!-- ================= 01 THE STACK ================= -->
-<section class="screen is-active" id="screen-stack">
+<section class="screen" id="screen-stack">
   <div class="screen-head">
     <h2>A model package, not an engine patch.</h2>
     <p>Historically, supporting a new architecture meant changing the inference engine
@@ -174,56 +206,6 @@
       <ul class="skills" id="skillList"></ul>
     </div>
   </div>
-</section>
-
-<!-- ================= 03 EVIDENCE ================= -->
-<section class="screen" id="screen-evidence">
-  <div class="screen-head">
-    <h2>51 ports, nine workloads, every number traceable to a CI run.</h2>
-    <p id="evidenceLede">Published results from the loom-fun catalog, measured on Strix Halo
-       against llama.cpp ROCm. Speedups above 1.0 favour Loom; below 1.0 llama.cpp is still
-       faster. Both directions are shown — the regressions are the point of a credible port.</p>
-  </div>
-
-  <div class="stat-row" id="statRow"></div>
-
-  <div class="panel">
-    <div class="panel-head">
-      <span>speedup by workload · log scale, centred on parity</span>
-      <span class="faint">tick = median · hollow = llama.cpp faster</span>
-    </div>
-    <div id="stripChart" class="chart"></div>
-  </div>
-
-  <div class="grid-2">
-    <div class="panel">
-      <div class="panel-head"><span>leaderboard</span><span class="faint">geometric mean across 9 workloads · ranked only with full coverage</span></div>
-      <div class="board-wrap" id="boardWrap"><table class="board" id="board"></table></div>
-      <p class="board-hint" id="boardHint"></p>
-    </div>
-
-    <div class="panel live-panel">
-      <div class="panel-head"><span>measure on the demo host</span><span id="liveBadge" class="badge">replay</span></div>
-      <p class="panel-lede" id="livePanelLede">
-        No <code>loom-serve</code> is answering, so there is nothing to measure here.
-        Everything above is published AMD data, not a local reading.
-      </p>
-      <div class="live-controls">
-        <label>concurrency <input type="number" id="pConc" value="4" min="1" max="8"></label>
-        <label>prompt ≈tok <input type="number" id="pPrompt" value="200" min="10" max="8000" step="10"></label>
-        <label>max out <input type="number" id="pMax" value="128" min="16" max="2048" step="16"></label>
-        <button id="probeBtn" class="btn" disabled>run measurement</button>
-      </div>
-      <div id="liveResult" class="live-result"><p class="live-empty">Results appear here after a run.</p></div>
-      <p class="caveat">Live figures are end-to-end and non-streamed: an average output rate over
-        the whole response, <b>not</b> a time-to-first-token or steady-state decode rate. They are
-        not directly comparable to the catalog's prefill/decode split above.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= 04 WHAT IT UNLOCKS ================= -->
-<section class="screen" id="screen-unlock">
   <div class="screen-head">
     <h2>The bottleneck that moved.</h2>
     <p>Fifty models across eighteen architectures in three to four days, as
@@ -267,13 +249,11 @@
   <div class="panel">
     <div class="panel-head"><span>what this demo does not show</span></div>
     <ul class="gaps">
-      <li><b>No local measurement unless you connect one.</b> In replay mode every figure is
-        published loom-fun data from 2026-11-13, not a reading from the machine in front of you.</li>
+      <li><b>No local measurement unless you connect one.</b> Replay shows published benchmarks. Host sensors are separate from inference measurements.</li>
       <li><b>The catalog snapshot predates hrx-loom 0.2.0.</b> The 2026-11-13 data was captured
         before the loom-fun cards were promoted to 0.2.0 (2026-11-16/17); current cards may show
         different figures.</li>
-      <li><b>No power, thermal or memory-pressure data.</b> The catalog does not publish it, and
-        on a 128 GB Strix Halo part that is a real question this demo cannot answer.</li>
+      <li><b>Host readings cover the entire machine.</b> They cannot isolate the energy used by a single response.</li>
       <li><b>No cold-start or compile-time figures.</b> "Kernels compile in microseconds to
         milliseconds" is the project's claim, not something measured here.</li>
       <li><b>One llama.cpp baseline.</b> Comparisons use the ROCm backend at the build recorded
@@ -284,6 +264,62 @@
     </ul>
   </div>
 </section>
+
+<!-- ================= 03 EVIDENCE ================= -->
+<section class="screen" id="screen-evidence">
+  <div class="panel experiment">
+    <div class="panel-head"><span>Concurrency experiment</span><span class="faint" id="runSource"></span></div>
+    <p class="panel-lede" id="plan"></p>
+    <form class="live-controls" id="experiment">
+      <label>Concurrency<input type="number" id="pConc" value="4" min="1" max="8" required></label>
+      <label>Prompt ≈ tokens<input type="number" id="pPrompt" value="200" min="10" max="8000" required></label>
+      <label>Max output<input type="number" id="pMax" value="128" min="1" max="2048" required></label>
+      <button class="secondary" id="probeBtn" disabled>Run once</button>
+      <button class="btn" id="scale" disabled>Run scaling test</button>
+      <button class="secondary" type="button" id="cancelScale" hidden>Stop after burst</button>
+    </form>
+    <p id="progress" role="status" class="panel-lede"></p>
+    <div id="chart"></div>
+    <p class="panel-lede">Each burst sends identical prompts. Rates include prefill and any cache effects. The bars show aggregate output and median request latency on independent scales. Missing usage appears as —.</p>
+    <details id="history"><summary>Recent runs · last 20</summary>
+      <div class="actions"><button class="secondary" id="json">Export JSON</button><button class="secondary" id="csv">Export CSV</button><button class="secondary" id="clear">Clear history</button></div>
+      <div id="runs"></div>
+    </details>
+  </div>
+  <div class="screen-head">
+    <h2>51 ports, nine workloads, every number traceable to a CI run.</h2>
+    <p id="evidenceLede">Published results from the loom-fun catalog, measured on Strix Halo
+       against llama.cpp ROCm. Speedups above 1.0 favour Loom; below 1.0 llama.cpp is still
+       faster. Both directions are shown — the regressions are the point of a credible port.</p>
+  </div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span>speedup by workload · log scale, centred on parity</span>
+      <span class="faint">tick = median · hollow = llama.cpp faster</span>
+    </div>
+    <div id="stripChart" class="chart"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-head"><span>leaderboard</span><span class="faint">geometric mean across 9 workloads · ranked only with full coverage</span></div>
+      <div class="board-wrap" id="boardWrap"><table class="board" id="board"></table></div>
+      <p class="board-hint" id="boardHint"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><span>Reading the results</span></div>
+      <p class="panel-lede">Each row links to the published CI run. The table ranks only models with all nine workloads. Select a row’s evidence link to inspect the run.</p>
+      <p class="panel-lede">The baseline here is llama.cpp ROCm. Results can change with the backend, build, quantization and speculative decoding settings.</p>
+      <p class="panel-lede">The local experiment measures end-to-end output rate. Catalog decode and prefill are separate measurements.</p>
+    </div>
+  </div>
+</section>
+
+
 
 </main>
 

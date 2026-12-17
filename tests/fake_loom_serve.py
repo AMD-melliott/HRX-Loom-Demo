@@ -39,6 +39,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code, payload):
         body = json.dumps(payload).encode()
         self.send_response(code)
+        self.send_header("X-Demo-Simulation", "1")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -74,6 +75,32 @@ class Handler(BaseHTTPRequestHandler):
         # for a benchmark: a prefill term plus a per-token decode term.
         prefill = prompt_chars / 90000.0
         decode = max_tokens / ARGS.tok_per_s
+        if req.get("stream"):
+            if ARGS.no_stream:
+                self._send(400, {"error": "streaming unsupported"})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+
+            def send(data):
+                self.wfile.write(("data: " + json.dumps(data) + "\n\n").encode())
+                self.wfile.flush()
+
+            try:
+                for word in "Simulated response — this rehearsal uses no model or GPU.".split():
+                    time.sleep(0.08)
+                    send({"choices": [{"delta": {"content": word + " "}}]})
+                if not ARGS.no_usage:
+                    send({"choices": [], "usage": {"prompt_tokens": prompt_chars // 4,
+                                                   "completion_tokens": 10}})
+                self.wfile.write(b"data: [DONE]\n\n")
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
+
         time.sleep(prefill + decode)
 
         payload = {
@@ -102,6 +129,7 @@ def main():
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--tok-per-s", type=float, default=140.0)
     ap.add_argument("--fail-rate", type=float, default=0.0)
+    ap.add_argument("--no-stream", action="store_true")
     ap.add_argument("--no-usage", action="store_true",
                     help="omit the usage block, so token counts are unavailable")
     ARGS = ap.parse_args()
