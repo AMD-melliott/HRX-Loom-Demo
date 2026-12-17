@@ -52,7 +52,19 @@ repository root. This launcher starts both services and stops its child server o
 
 ### Presenting the demo
 
-1. **Live inference** accepts one prompt at a time. Try the presets or type your own.
+Select **Presenter mode** for larger type, fullscreen controls and left/right
+arrow navigation. **Technical detail** opens the current page’s engineering
+material. **Reset** clears the visitor’s prompt, answer, chart and selections
+and returns to Live AI. It preserves the shared run history. In presenter mode
+this happens after two minutes without interaction, once the app is idle.
+
+**Auto tour** repeats a 56-second sequence. It uses scripted text and catalog
+data even if a live server is connected. It never submits a prompt or a probe.
+Choose **Stop tour** to take over. For unattended use on a shared network,
+launch with `./demo.sh simulate` or use the standalone file. Presenter mode
+is a display preference and does not restrict access to the backend.
+
+1. **Live AI** accepts one prompt at a time. Try the presets or type your own.
    The app requests streaming with usage, retries without usage options on HTTP
    400/422, then falls back to a regular completion if streaming is rejected.
    First content measures time until the first nonempty text chunk arrives at
@@ -67,14 +79,23 @@ repository root. This launcher starts both services and stops its child server o
    Prompt processing and first-token latency are excluded. This view stays
    simulated in every mode, including the standalone file. It sends no
    inference requests and writes no measurements to history.
-3. **Performance** runs one non-streamed burst or one excluded warmup followed
+3. **Performance** compares published generation, long-prompt and four-request
+   workloads. Select a bar to follow a model through the other pages. This
+   choice never changes the model running on the server. Expand **Try it**
+   for one non-streamed burst or one excluded warmup followed
    by 1, 2, 4 and 8 simultaneous requests up to the worker cap. The input and
    output counts are totals over successful requests. Missing output counts
    suppress both rates. Export the last 20 bursts as JSON or CSV before exiting.
    History is shared across tabs and resets when the app stops. The separate
    catalog covers 51 models and nine workloads, with links to CI runs.
-4. **Under the hood** shows the compile path and published package settings.
-5. **The agent loop** explains porting, measurement, optimization and validation.
+4. **Why AMD + Loom** illustrates the demo PC’s 128 GB shared memory and
+   compares weight file sizes with installed capacity. Select the CPU, GPU
+   or memory pool to show its role. Expand the technical section for the
+   compiler diagram, published settings and commands.
+5. **Build with Loom** links to the public model catalog, documentation and
+   skills. The illustrated agent walkthrough ends with the selected model’s
+   published validation results. QR codes are bundled locally and their
+   destinations require internet access.
 
 The backend checks for a nonempty model list and honors `LOOM_MODEL`. The UI
 checks again every three seconds while idle. A Linux IPv4 loopback listener
@@ -291,7 +312,8 @@ simulation on 8099 before testing. No GPU or external endpoint is needed.
 For an optional browser check, with Playwright and Chromium installed, run
 `node tests/test_comparison.cjs`. Pass a demo URL as the first argument to test
 the hosted page as well as the standalone file. Set `CHROME_BIN` to use an
-existing Chrome executable.
+existing Chrome executable. Run `node tests/test_presenter.cjs` with the same
+options for the presenter controls, model selection, idle reset and auto tour.
 
 ## Sources
 

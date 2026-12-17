@@ -13,6 +13,7 @@ Use app.py instead when you want to measure against a real loom-serve.
 """
 
 import argparse
+import base64
 import json
 import pathlib
 import sys
@@ -23,8 +24,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def build() -> str:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "styles.css").read_text(encoding="utf-8")
-    compare = (ROOT / "frontend" / "compare.js").read_text(encoding="utf-8")
-    js = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
+    for name in ("catalog", "skills", "docs"):
+        png = (ROOT / "frontend" / f"{name}.png").read_bytes()
+        encoded = base64.b64encode(png).decode("ascii")
+        html = html.replace(f'src="{name}.png"', f'src="data:image/png;base64,{encoded}"')
     catalog = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
 
     # Replace the backend fetches with the baked-in payload. The status object
@@ -54,10 +57,11 @@ def build() -> str:
     html = html.replace(
         '<link rel="stylesheet" href="styles.css">',
         "<style>\n" + css + "\n</style>")
-    html = html.replace('<script src="compare.js"></script>', "<script>\n" + compare + "\n</script>")
-    html = html.replace(
-        '<script src="app.js"></script>',
-        "<script>\n" + shim + js + "\n</script>")
+    for name in ("compare", "show", "app"):
+        js = (ROOT / "frontend" / f"{name}.js").read_text(encoding="utf-8")
+        if name == "app":
+            js = shim + js
+        html = html.replace(f'<script src="{name}.js"></script>', "<script>\n" + js + "\n</script>")
 
     # Make the standalone nature visible rather than implied.
     html = html.replace(

@@ -49,6 +49,7 @@ async function main() {
     await page.click("#playComparison");
     await page.waitForSelector(".sample-output:not(:empty)");
     await page.click("[data-screen=evidence]");
+    await page.click("#bench > summary");
     await page.waitForSelector("#board tr");
     assert.deepEqual(posts, []);
     assert.deepEqual(errors, []);

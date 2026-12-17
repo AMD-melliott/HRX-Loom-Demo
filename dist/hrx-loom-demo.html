@@ -406,6 +406,152 @@ details .actions{margin-top:12px}
   .race-result a{margin-left:0}
 }
 
+/* Booth layout */
+[hidden]{display:none!important}
+:root{--ink-3:#91a4bb;--purple:#b9a6ff}
+button,summary,select{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.prov-note{flex-basis:auto}
+.masthead{padding-top:14px}
+.brand-mark{color:var(--accent)}
+.brand h1{font-size:24px;line-height:1.2}
+.brand p{font-size:14px}
+.show-controls,.step-controls{margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.tabs{margin-top:12px;align-items:center}
+.tab{font-size:15px;padding:9px 14px}
+.tab b{color:var(--ink-3)}
+.step-controls{padding-bottom:5px}
+.step-controls button{padding:5px 12px}
+button[aria-pressed=true].secondary{background:#103645;border-color:var(--accent)}
+main{padding-top:20px}
+.headline{margin:0 0 15px}
+.headline h2{font-size:clamp(24px,2.1vw,36px);line-height:1.18;letter-spacing:-.03em;margin:0;font-weight:600}
+.headline p,.race-intro{font-size:16px;color:var(--ink-2);margin:5px 0 0}
+.race-title{margin:0}
+.race-intro{margin-bottom:14px}
+.btn,.secondary,.presets button,select{font-size:14px}
+.panel-head{font-size:13px}
+#answer{min-height:120px;font-size:16px}
+#modelInfo,#hardware{padding:8px 16px}
+.machine h2{margin-top:10px}
+.fact,.track-label,.readouts span{font-size:13px}
+.fact{padding:4px 0}
+#chatMetrics{padding:12px 16px}
+#ask{padding:14px 16px}
+#answerSource{font-family:var(--sans);letter-spacing:0}
+.deep{margin:10px 0;border:1px solid var(--line-2);background:var(--bg-2);border-radius:7px;scroll-margin:65px}
+.deep>summary{font-weight:500;font-size:16px}
+.deep[open]>summary{margin-bottom:18px}
+.deep>p{color:var(--ink-2)}
+.cmds{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cmd,.kv,.skills,.cmd pre,.cmd code,.quote code{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.kv{white-space:normal;table-layout:fixed}
+.cmd,.skills{white-space:normal}
+.cmd pre{white-space:pre-wrap}
+.stat-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:11px 16px}
+.stat-v{font-size:clamp(27px,2.3vw,40px);color:var(--accent-2);line-height:1.2}
+.stat-l{font-size:14px;color:var(--ink-2)}
+.speed-panel,.walkthrough{padding:14px 18px}
+.speed-head,.walk-controls,.walk-info,.legend,.capacity{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.speed-head,.capacity,.walk-info{justify-content:space-between}
+.speed-head h3,.walk-controls h3,.benefits h3{margin:0;font-size:18px;letter-spacing:-.015em}
+.speed-head select,.walk-controls select{margin:0;width:auto;max-width:100%}
+#speedRows{margin:10px 0}
+.speed-row{display:grid;align-items:center;grid-template-columns: minmax(200px,27%) minmax(0,1fr) 70px;gap:14px;text-align:left;background:none;border:1px solid transparent;color:var(--ink);font:inherit;padding:5px 10px;width:100%;cursor:pointer;border-radius:5px;overflow-wrap:anywhere}
+.speed-row[aria-pressed=true],.speed-row:hover{border-color:var(--accent);background:#00c2de0c}
+.speed-row strong{text-align:right;font:600 16px var(--mono)}
+.speed-track{height:12px;background:var(--line);border-radius:2px;position:relative}
+.speed-track::after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--parity);width:2px;background:var(--ink)}
+.speed-track span{display:block;height:100%;background:var(--accent);border-radius:2px}
+.speed-track .trails{background:var(--purple)}
+.legend,.fine,#chipNote{font-size:14px;color:var(--ink-2)}
+.legend span:nth-child(2){color:var(--accent-2)}
+.legend span:nth-child(3){color:var(--purple)}
+#seePair{margin-left:auto;background:none;border:none;color:var(--accent-2);cursor:pointer;font:inherit}
+.platform{display:grid;grid-template-columns:1fr 1.13fr;gap:16px}
+.silicon{background:radial-gradient(ellipse at top,#123044,transparent 75%),var(--panel);padding:18px 26px;text-align:center}
+.chip-heading{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.processors{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:14px}
+.silicon button{font:600 17px var(--sans);background:#101c2b;border:1px solid #44657b;color:var(--ink);padding:12px 6px;border-radius:6px;cursor:pointer}
+.silicon button[aria-pressed=true],.silicon button:hover{border-color:var(--accent);background:#103448}
+.silicon small{display:block;font:14px var(--sans);color:var(--ink-2);margin-top:3px}
+.wires{height:22px;width:54%;margin:auto;border-inline:3px double var(--accent)}
+.silicon .pool{width:100%;color:var(--accent-2)}
+.pool b{font:600 26px var(--mono);vertical-align:middle}
+#chipNote{margin:12px auto 0;max-width:54ch}
+.explorer label{display:block;margin:15px 18px;font-size:14px;color:var(--ink-2)}
+.capacity,#memoryTrack,.explorer p{margin:8px 18px}
+.capacity{align-items:baseline;color:var(--ink-2)}
+.capacity strong{font:600 30px var(--mono);color:var(--accent-2)}
+#memoryTrack{height:25px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line-2) 0 calc(12.5% - 2px),var(--bg) calc(12.5% - 2px) 12.5%);overflow:hidden}
+#memoryTrack div{height:100%;background:var(--accent);transition:width .25s}
+.benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.benefits>*{border:1px solid var(--line-2);border-radius:7px;background:var(--panel);padding:16px 18px;color:var(--ink-2);line-height:1.45}
+.benefits h3{margin:0 0 5px;color:var(--ink)}
+.resources a{display:flex;gap:15px;align-items:center;overflow-wrap:anywhere}
+.resources a:hover{border-color:var(--accent);text-decoration:none}
+.resources img{width:clamp(96px,8.6vw,150px);height:auto;flex:none;border-radius:4px;image-rendering:pixelated}
+.resources small{color:var(--accent-2);font-size:14px}
+.resources h3{margin:4px 0}
+.walk-controls select{margin-left:auto;flex:0 1 360px}
+#walkSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#walkSteps button{border-radius:5px;padding:16px 6px;background:var(--panel-2);color:var(--ink-2);border:1px solid var(--line-2);font:500 16px var(--sans);cursor:pointer}
+#walkSteps button[aria-pressed=true]{color:var(--accent-2);border-color:var(--accent);background:#103448}
+.walk-info p{flex:1 1 300px;margin:0;min-height:3em;font-size:16px}
+.presenting :is(.prov-inner,.brand,.tabs,main,footer){max-width:1600px}
+.presenting{font-size:clamp(16px,1.1vw,21px)}
+.presenting :is(.headline p,.race-intro,.walk-info p,.stat-l,.tab,.lane-numbers,.btn,.secondary,.deep>summary,.sample-output,#answer,textarea,#walkSteps button){font-size:clamp(16px,1.1vw,21px)}
+.presenting .headline h2{font-size:clamp(28px,2.4vw,46px)}
+.presenting :is(.panel-head,.fine,.fact,.track-label,.legend,.lane-caption,#chipNote,.race-result,.resources small,select){font-size:clamp(14px,.95vw,18px)}
+@media(min-width:1100px) and (max-height:850px){
+  .masthead{padding-top:8px}.brand h1{font-size:22px}.brand p{font-size:13px}.tabs{margin-top:6px}
+  main{padding-top:12px}.headline{margin-bottom:10px}.race-title{margin-bottom:0}
+  .headline h2,.presenting .headline h2{font-size:26px}
+  .speed-row{padding-block:3px}.stat-row,.speed-panel,.benefits,.platform .panel{margin-bottom:10px}
+  .silicon{padding:12px 18px}.explorer label{margin-block:8px}
+  .benefits>*{padding:12px 14px}.deep{padding:9px 14px}
+  .sample-output{height:21vh}.lane-body{padding-top:7px}.race-setup{padding-block:10px}
+  .panel-head{padding-block:8px}#answer{min-height:95px}.machine .panel-lede{margin-bottom:0}
+  .machine .fact{padding-block:3px}.track-label{margin-top:6px}
+}
+@media(max-width:1100px){
+  .platform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .resources a{flex-direction:column;align-items:start}.walk-controls select{margin-left:0}
+  .tab,.presenting .tab{font-size:14px;padding-inline:8px}.brand{flex-wrap:wrap}
+  .step-controls{flex-wrap:nowrap}
+}
+@media(max-width:980px){
+  .cmds,.platform{grid-template-columns:minmax(0,1fr)}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .benefits{grid-template-columns:1fr}.resources a{flex-direction:row;align-items:center}
+  .speed-row{grid-template-columns:minmax(0,1fr) 62px;gap:6px;font-size:14px}
+  .speed-track{grid-row:2;grid-column:1/-1;height:8px}
+  .prov-note{display:none}.show-controls{margin-left:0}.tab{width:auto}
+  #walkSteps{grid-template-columns:1fr 1fr}.walk-controls select,.speed-head select{width:100%}
+  .skills li{flex-wrap:wrap}.brand-mark{display:none}.speed-head select{font-size:13px}
+}
+@media(max-width:600px){
+  main,.brand,.tabs{padding-inline:12px}.tabs{gap:0}.tab{width:50%;text-align:left}
+  .tab b{margin-right:3px}.step-controls{margin:5px 0;flex-wrap:wrap}
+  .prov-inner{font-size:11px}.headline h2{font-size:23px}.headline p{font-size:14px}
+  .processors{gap:10px}.silicon{padding:14px}.silicon button{font-size:15px}
+  .stat{padding:10px}.stat-l{font-size:13px}.speed-panel,.walkthrough{padding:12px}
+  .resources img{width:86px}.walk-info p{font-size:15px}
+  .resources a{padding:12px;gap:10px}.speed-row{padding:6px 2px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-width:1100px) and (max-height:850px){
+  .machine #modelInfo,.machine #hardware{padding-block:4px}
+  .machine .fact{padding-block:2px}
+  .machine{padding-bottom:8px}
+  .lane{padding-bottom:9px}
+  .lane .sample-output{height:19vh;margin-top:8px}
+  .race-result{padding-block:8px}
+  #compareNote{margin:7px 0 0}
+  .race-grid .panel,.race-setup{margin-bottom:10px}
+}
+
 </style>
 </head>
 <body>
@@ -414,7 +560,7 @@ details .actions{margin-top:12px}
   <div class="prov-inner">
     <span class="prov-mode" id="provMode">checking…</span>
     <span class="prov-text" id="provText">Determining whether a loom-serve is reachable…</span>
-    <span class="prov-note">Standalone build, no backend — Illustrative interface built for this demo — not an AMD product screen.</span>
+    <span class="prov-note">Standalone build, no backend — Technology preview · Demo interface</span>
   </div>
 </div>
 
@@ -423,20 +569,33 @@ details .actions{margin-top:12px}
     <div class="brand-mark">◤◢</div>
     <div>
       <h1>HRX Loom</h1>
-      <p>Model optimization outside the inference engine — on Strix Halo</p>
+      <p>Local AI on AMD Ryzen AI Max+ PRO 395 · Strix Halo</p>
+    </div>
+    <div class="show-controls">
+      <button class="secondary" id="present" aria-pressed="false">Presenter mode</button>
+      <button class="secondary" id="fullscreen" hidden>Fullscreen</button>
+      <button class="secondary" id="tour" aria-pressed="false" hidden>Auto tour</button>
+      <button class="secondary" id="visitorReset" hidden>Reset</button>
     </div>
   </div>
   <nav class="tabs" id="tabs">
-    <button class="tab is-active" data-screen="inference"><b>01</b> Live inference</button>
+    <button class="tab is-active" data-screen="inference"><b>01</b> Live AI</button>
     <button class="tab" data-screen="compare"><b>02</b> Side by side</button>
     <button class="tab" data-screen="evidence"><b>03</b> Performance</button>
-    <button class="tab" data-screen="stack"><b>04</b> Under the hood</button>
-    <button class="tab" data-screen="loop"><b>05</b> The agent loop</button>
+    <button class="tab" data-screen="stack"><b>04</b> Why AMD + Loom</button>
+    <button class="tab" data-screen="loop"><b>05</b> Build with Loom</button>
+    <div class="step-controls">
+      <button class="secondary" id="more" hidden aria-pressed="false">Technical detail</button>
+      <button class="secondary" id="prev" aria-label="Previous page">←</button>
+      <button class="secondary" id="next" aria-label="Next page">→</button>
+    </div>
   </nav>
 </header>
 
 <main>
 <section class="screen is-active" id="screen-inference">
+  <div class="headline"><h2>What can AI do on this PC?</h2>
+    <p id="liveIntro">Ask a question and watch the system respond.</p></div>
   <div class="workbench">
     <div class="panel conversation">
       <div class="panel-head"><span>Ask the model</span><span class="faint">Single turn · temperature 0</span></div>
@@ -446,7 +605,7 @@ details .actions{margin-top:12px}
           <button type="button">Write Python</button>
           <button type="button">Tell a story</button>
         </div>
-        <textarea id="prompt" aria-label="Prompt" rows="4" maxlength="8192" required>Explain how unified memory helps a laptop run a large language model. Give one concrete example in under 100 words.</textarea>
+        <textarea id="prompt" aria-label="Prompt" rows="3" maxlength="8192" required>Explain how unified memory helps a laptop run a large language model. Give one concrete example in under 100 words.</textarea>
         <div class="actions">
           <label>Max output tokens <input id="limit" type="number" value="256" min="1" max="2048" required></label>
           <button type="button" id="stop" class="secondary" hidden>Stop</button>
@@ -470,11 +629,11 @@ details .actions{margin-top:12px}
 </section>
 
 <section class="screen" id="screen-compare">
-  <div class="race-title">
+  <div class="race-title headline">
     <h2>HRX Loom vs. llama.cpp</h2>
     <span class="badge">Decode simulation</span>
   </div>
-  <p class="race-intro">Both sides reveal the same scripted answer at published decode rates. No inference runs here. The clock starts after prompt processing.</p>
+  <p class="race-intro">Watch the same scripted answer appear at published generation speeds. The clock starts after the prompt is read. No inference runs here.</p>
   <div class="panel race-setup">
     <div class="race-options">
       <label>Model and quantization<select id="compareModel"></select></label>
@@ -507,14 +666,35 @@ details .actions{margin-top:12px}
 
 <!-- ================= THE STACK ================= -->
 <section class="screen" id="screen-stack">
-  <div class="screen-head">
-    <h2>A model package, not an engine patch.</h2>
-    <p>Historically, supporting a new architecture meant changing the inference engine
-       and waiting on its maintainers. Loom moves the model's structure, tensor layouts
-       and numerical implementations into a <em>package</em> that the server loads.
-       The thing a porter edits is the package — never the runtime.</p>
+  <div class="headline"><h2>Run large AI models on a single AMD PC.</h2>
+    <p>The CPU and GPU share 128 GB of memory on this system. Loom prepares the model to run on the Radeon GPU.</p></div>
+  <div class="platform">
+    <div class="silicon panel">
+      <div class="chip-heading">AMD Ryzen AI Max+ PRO 395</div>
+      <div class="processors">
+        <button data-part="cpu">Ryzen CPU<small>Runs the app</small></button>
+        <button data-part="gpu">Radeon 8060S<small>Generates the answer</small></button>
+      </div>
+      <div class="wires" aria-hidden="true"></div>
+      <button class="pool" data-part="pool"><b>128 GB</b> unified memory</button>
+      <div id="chipNote" aria-live="polite"></div>
+    </div>
+    <div class="panel explorer">
+      <div class="panel-head">How big is a model? <span class="faint">Published weight files</span></div>
+      <label>Choose a model<select id="weightModel"></select></label>
+      <div class="capacity"><strong id="weightSize"></strong><span>128 GB installed</span></div>
+      <div id="memoryTrack"><div></div></div>
+      <p id="weightNote"></p>
+      <p class="fine">File size gives a sense of scale. Running a model also needs memory for the conversation, working data and other applications.</p>
+    </div>
   </div>
-
+  <div class="benefits">
+    <article><h3>Keep work on the PC</h3>Once the model is installed, a local app can answer questions without a cloud inference service.</article>
+    <article><h3>Use the Radeon GPU</h3>Loom compiles the model’s operations for the GPU. The speed gain depends on the model and the task.</article>
+    <article><h3>Try a new model</h3>Developers can share model-specific code as a package that the same server can load.</article>
+  </div>
+  <details class="deep"><summary>Technical detail · Compiler, package settings and setup</summary>
+  <p>A Loom model package describes the model structure, tensor layouts and operations. The compiler turns those instructions into code for the selected device.</p>
   <div class="grid-2">
     <div class="panel">
       <div class="panel-head"><span>compile path</span><span class="faint">one source, many targets</span></div>
@@ -553,9 +733,7 @@ details .actions{margin-top:12px}
           <select id="descSelect"></select>
         </label>
       </div>
-      <p class="caveat">Shown: the <code>serve</code>/<code>weights</code> fields carried in the
-        published catalog. The full <code>model.json</code> has more keys that this demo has
-        <b>not</b> verified — see the honesty notes in the README before quoting its schema.</p>
+      <p class="caveat">Settings come from the published catalog. The memory limit is a configured cap. Actual usage varies with the workload.</p>
     </div>
   </div>
 
@@ -581,17 +759,32 @@ details .actions{margin-top:12px}
       </div>
     </div>
   </div>
+  </details>
 </section>
 
-<!-- ================= 02 THE AGENT LOOP ================= -->
+<!-- Build with Loom -->
 <section class="screen" id="screen-loop">
-  <div class="screen-head">
-    <h2>The port is driven by an agent, and it has to show its work.</h2>
-    <p><code>loom-skills</code> gives a coding agent nine skills and a four-stage loop. The
-       interesting part for us is not that an agent writes kernels — it is that the loop
-       refuses to report a number that has no evidence behind it.</p>
+  <div class="headline"><h2>Bring your model. Optimize it for AMD. Verify the results.</h2>
+    <p>Explore a model, connect your app or use a coding agent to test an optimization.</p></div>
+  <div class="benefits resources">
+    <a href="https://loom-fun.dev/" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMYAAADGAQAAAACh4MLwAAABX0lEQVR4nO2YS4rDMBBEX6cFWco3at8sV5OPkhtIy4BMzUIJgSGZzUCsRQovjGrzcKk/2MRr7ac3Bnydr/Mfx8zMVthoRjMzS9OwuaRKaqstQEj6NMEfTrMEtyW8ApitE7EN5QJxKMFb53xdO1s6kOC3EkAWjd42g97QOD2e7QTsZraQCK+R2Mzs0wSvlYD72GrcUpAfQ+x4NiR5Da+hSs/FJVeR1Odgg3AViPFI8mnYehYEuZDVs7wyERu4RBa5eI1pMj0BZ4lmfjXa5bZwWybpIQnobB3tCe8Y3KfD8WyjTgFcZcSqye5bz4UsiJnuG6NjeA1ANQCy5mEbchWpuEQuc2T63Ht7u+wLtPUAgjcamapGz2W8T5Ppc+89Xy8JdjPGFnc8272HeI1RqlIZI3WC7/ZkA7w+ynYKthNAVgdJ+0Jq675s/dMEb53H3rupxr5sqpPMU/v+q/k6H3R+ADy48za1eg8cAAAAAElFTkSuQmCC" alt="Scan for the model catalog">
+      <div><small>AI enthusiasts</small><h3>Find a model ↗</h3>Compare models for writing, coding and more.</div></a>
+    <a href="https://rocm.github.io/hrx-system/loom/" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAABiUlEQVR4nO2YMY7jMAxFn4YGUso3Ym62V6OPMjegywEU/C2YzG6T2TJcIIShwr95Jr6+KA/xtG4fzzV4i2/xdSJSOdeVMAUoAUxa7Wg/AJMKdZ2DqQ2/f0JLWs6xwXZeL+mWBzDG9aVA/xZv+/G187WzmgD9LE4xYzuvWxegJ+LUAs5x+RxKB6R4KdBP4m2MsWPp4BvAMcZ4JdDz0qNMocTSv9/0SzAkWQK+cKbWDCXgbWmZsWZYOlOmADep5elQtAJW7TVciXV2grSmJFm6JcCa0ZYW3BKKsNbGvlXCjO9dtqC3b2NBPZYuRefegq9Za1iidFNf396jQKH0e1cb99YUpli43SdzLL2lbx/i+euigKOAy8M954TqpCksKw1CjX1r6UoWLsWaAgq7J+1jBhO4KcoMbWkB8JrDK3I7z2AmFSozqredzzJLLL3cy923PXv758p4231MDRDcNrbVMMH+Fg/Lwz6v2zm2znkrKf0x0tS42zdvAXDqRjYrcnv6drz/Nr/F/1D8DcNugk8ojmrqAAAAAElFTkSuQmCC" alt="Scan for Loom documentation">
+      <div><small>App developers</small><h3>Connect an app ↗</h3>Send prompts to a local chat API.</div></a>
+    <a href="https://github.com/loom-fun/loom-skills" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAABo0lEQVR4nO2YQWrlMBBEn74EWco3mKPIN5gjDbmZDHOROUCgvQy0qVlITjbjkJ174DdCYNfmIUrdZSdxWcfjWoOn+BTvFVNKKa3sHyullMqNQF+KWZJRoECpvdAk3Qn0tbinMp7qq7MBKa23An1LPJaTMwjQtfj+49VpgYD+UQWgip385+fvtzU7BTSEcLQP4EgpLUzr7itsKaU7ga5LZ2X1rC71fL7xkLRZkrVsDZrX7jSHsLQO1C5D6jK89mxxaamCBo3aqZqnHZU2Wxt7NmSNKq9xaU8DiAk/zRyP9sGMB3qxzWsvbMDYg3YwQ0Y2HPJp45BOeADUPu4XNGeTbdkiz7KVffU9vRjHwrHwvuA3Al2XpDEUZC2rO9MVIW/Z6Ld9zDIHqY8OHJZ2zAIgWxsrdE4whgHmFCa0E84MJmp32mhiYc8WgDZmGbWPMBaWdiRGWaP2rJ5n1g1IWwD2Jb+NxwYcCRa7C+g7tyxbk7rXDlA13BvvbD9p51xQ/3gfj3bkhPn5UMD3XzKcFjInfPaEEcW9dk1jBDzb9Pzb/BT/Q/Ev4cpqnT8i7TQAAAAASUVORK5CYII=" alt="Scan for Loom skills">
+      <div><small>Model developers</small><h3>Try Loom skills ↗</h3>Automate tuning and check the results.</div></a>
   </div>
-
+  <div class="panel walkthrough">
+    <div class="walk-controls"><h3>How a coding agent helps</h3><span class="badge">Illustration</span>
+      <select id="walkModel" aria-label="Example model"></select>
+      <button class="btn" id="walkPlay">Play walkthrough</button></div>
+    <div id="walkSteps">
+      <button>1 · Choose a model</button><button>2 · Measure</button>
+      <button>3 · Optimize</button><button>4 · Verify and share</button>
+    </div>
+    <div class="walk-info"><p id="walkText" role="status"></p><a id="walkEvidence" target="_blank" rel="noopener">Published run ↗</a></div>
+  </div>
+  <details class="deep"><summary>Technical detail · Agent workflow, checks and limitations</summary>
   <div class="stages">
     <div class="stage">
       <div class="stage-n">1</div>
@@ -628,16 +821,14 @@ details .actions{margin-top:12px}
 
   <div class="grid-2">
     <div class="panel">
-      <div class="panel-head"><span>the roofline step is the honest one</span></div>
-      <p class="panel-lede">Before optimizing, the agent estimates the performance limit and tells
-        you if your target is out of reach. That is what stops the loop from burning a
-        long budget (say, the 3 hours in the last example below) chasing a number the memory system cannot deliver.</p>
+      <div class="panel-head"><span>Estimating a realistic target</span></div>
+      <p class="panel-lede">The agent estimates how fast the hardware can move data and perform calculations. This helps you set a realistic speed target before starting a long optimization run.</p>
       <div class="quote">
         <code>&gt; /loom Port, validate and optimize &lt;hf-gguf&gt;.</code>
         <code>&gt; /loom … until decode is 50% faster than llama.cpp.</code>
         <code>&gt; /loom … for 3 hours.</code>
       </div>
-      <p class="caveat">The agent runs unattended except to accept a gated model's licence.</p>
+      <p class="caveat">A gated model may require you to accept its license before the agent can continue.</p>
     </div>
     <div class="panel">
       <div class="panel-head"><span>nine skills</span><span class="faint">loom-fun/loom-skills</span></div>
@@ -645,12 +836,9 @@ details .actions{margin-top:12px}
     </div>
   </div>
   <div class="screen-head">
-    <h2>The bottleneck that moved.</h2>
+    <h2>How model support can change</h2>
     <p>Fifty models across eighteen architectures in three to four days, as
-       <a href="https://www.phoronix.com/news/AMD-HRX-Loom-Experiment" target="_blank" rel="noopener">reported by Phoronix</a>
-       (the published catalog has since grown to 51). That timeline is the project's account, not
-       something this demo measured. The number worth arguing about internally is not the speedup — it is the elapsed time, and what it
-       implies about who is allowed to add a model.</p>
+       <a href="https://www.phoronix.com/news/AMD-HRX-Loom-Experiment" target="_blank" rel="noopener">reported by Phoronix</a>. The project reported this timeline for the initial porting exercise. Individual projects may take longer.</p>
   </div>
 
   <div class="grid-2">
@@ -659,8 +847,8 @@ details .actions{margin-top:12px}
       <ul class="cmp cmp-before">
         <li>New architecture → patch the inference engine</li>
         <li>Change lands in the engine's release cycle</li>
-        <li>A small group of maintainers is the throughput limit</li>
-        <li>Niche and new models wait, or never arrive</li>
+        <li>Maintainers review changes to the shared engine</li>
+        <li>A new model may have to wait for that review</li>
         <li>Optimization is coupled to the server you run</li>
       </ul>
     </div>
@@ -669,9 +857,9 @@ details .actions{margin-top:12px}
       <ul class="cmp cmp-after">
         <li>New architecture → author a model package</li>
         <li>Register, unregister or swap it over HTTP without restarting the server</li>
-        <li>Anyone with the SDK and a GPU can port and publish</li>
-        <li>A port is shareable source, not a vendor patch</li>
-        <li>A better decoder or quantization carries to the next port</li>
+        <li>Developers can test and share packages independently</li>
+        <li>Other developers can inspect the package source</li>
+        <li>Developers can reuse optimization work across compatible models</li>
       </ul>
     </div>
   </div>
@@ -701,15 +889,31 @@ details .actions{margin-top:12px}
         read as a product commitment.</li>
     </ul>
   </div>
+  </details>
 </section>
 
-<!-- ================= 03 EVIDENCE ================= -->
+<!-- Performance -->
 <section class="screen" id="screen-evidence">
+  <div class="headline"><h2 id="speedTitle">How fast can local AI respond?</h2>
+    <p id="speedIntro"></p></div>
+  <div class="stat-row" id="statRow"></div>
+  <div class="panel speed-panel">
+    <div class="speed-head"><h3>Loom speed relative to llama.cpp ROCm</h3>
+      <select id="workload" aria-label="Compare workload">
+        <option value="decode">Generating an answer</option>
+        <option value="prefill_32k">Reading a long prompt · 32K tokens</option>
+        <option value="streams4">Handling four requests</option>
+      </select>
+    </div>
+    <div id="speedRows"></div>
+    <div class="legend"><span>1× = equal speed</span><span>Above 1× favors Loom</span><span>Below 1× favors llama.cpp</span><button id="seePair">Watch text generation →</button></div>
+  </div>
+  <details class="deep" id="bursts"><summary>Try it · What happens when several requests arrive together?</summary>
   <div class="panel experiment">
-    <div class="panel-head"><span>Concurrency experiment</span><span class="faint" id="runSource"></span></div>
+    <div class="panel-head"><span>Handling multiple requests</span><span class="faint" id="runSource"></span></div>
     <p class="panel-lede" id="plan"></p>
     <form class="live-controls" id="experiment">
-      <label>Concurrency<input type="number" id="pConc" value="4" min="1" max="8" required></label>
+      <label>Simultaneous requests<input type="number" id="pConc" value="4" min="1" max="8" required></label>
       <label>Prompt ≈ tokens<input type="number" id="pPrompt" value="200" min="10" max="8000" required></label>
       <label>Max output<input type="number" id="pMax" value="128" min="1" max="2048" required></label>
       <button class="secondary" id="probeBtn" disabled>Run once</button>
@@ -724,15 +928,9 @@ details .actions{margin-top:12px}
       <div id="runs"></div>
     </details>
   </div>
-  <div class="screen-head">
-    <h2>51 ports, nine workloads, every number traceable to a CI run.</h2>
-    <p id="evidenceLede">Published results from the loom-fun catalog, measured on Strix Halo
-       against llama.cpp ROCm. Speedups above 1.0 favour Loom; below 1.0 llama.cpp is still
-       faster. Both directions are shown — the regressions are the point of a credible port.</p>
-  </div>
-
-  <div class="stat-row" id="statRow"></div>
-
+  </details>
+  <details class="deep" id="bench"><summary>Explore the benchmark data · All models and nine workloads</summary>
+  <p id="evidenceLede"></p>
   <div class="panel">
     <div class="panel-head">
       <span>speedup by workload · log scale, centred on parity</span>
@@ -755,6 +953,7 @@ details .actions{margin-top:12px}
       <p class="panel-lede">The local experiment measures end-to-end output rate. Catalog decode and prefill are separate measurements.</p>
     </div>
   </div>
+  </details>
 </section>
 
 
@@ -763,7 +962,7 @@ details .actions{margin-top:12px}
 
 <footer>
   <span>Sources:
-    <a href="https://loom-fun.github.io/loom-dev/" target="_blank" rel="noopener">loom-dev</a> ·
+    <a href="https://loom-fun.dev/" target="_blank" rel="noopener">loom-dev</a> ·
     <a href="https://github.com/loom-fun/loom-skills" target="_blank" rel="noopener">loom-skills</a> ·
     <a href="https://github.com/ROCm/hrx-system" target="_blank" rel="noopener">ROCm/hrx-system</a>
   </span>
@@ -831,6 +1030,7 @@ A watering can rolled out from behind the beans and nudged its wheel. On the han
   select.selectedIndex = Math.max(0, models.findIndex(m => m.name === "Qwen3-Coder-30B-A3B-Instruct"));
   samples.forEach((s, i) => sampleSelect.add(new Option(s.name, i)));
 
+  const initialIndex = select.selectedIndex;
   const lanes = ["loom", "llamacpp"].map(key => {
     const card = document.querySelector("#lane").content.firstElementChild.cloneNode(true);
     const el = selector => card.querySelector(selector);
@@ -923,7 +1123,281 @@ A watering can rolled out from behind the beans and nudged its wheel. On the han
   select.onchange = sampleSelect.onchange = reset.onclick = configure;
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   configure();
-  return {pause};
+  return {
+    pause, current: () => models[select.selectedIndex],
+    selectModel(model) {
+      const index = models.indexOf(model);
+      if (index < 0) return;
+      select.selectedIndex = index;
+      configure();
+    },
+    reset() {
+      select.selectedIndex = initialIndex;
+      sampleSelect.selectedIndex = 0;
+      configure();
+    }
+  };
+}
+
+</script>
+<script>
+/* Booth interactions use only the bundled catalog. The tour never submits a form. */
+function setupShow() {
+  const pages = $$(".tab").map(t => t.dataset.screen);
+  const active = () => $(".tab.is-active").dataset.screen;
+  const featured = ["Qwen3.5-9B", "gemma-4-12B-it", "Qwen3-Coder-30B-A3B-Instruct",
+    "Ornith-1.5-35B-A3B", "Ornith-1.5-122B", "gemma-4-E2B-it"]
+    .map(name => CATALOG.models.find(m => m.name === name)).filter(Boolean);
+  const options = CATALOG.models.filter(m => m.source_checkpoint.quant && m.source_checkpoint.size &&
+    m.metrics.decode.loom > 0 && m.metrics.decode.llamacpp > 0).sort((a,b) => a.name.localeCompare(b.name));
+  let selected = comparison?.current() || featured[0];
+  let walkTimer, tourTimer, sampleTimer, idleTimer, touring = false;
+  const presenter = () => document.body.classList.contains("presenting");
+
+  function bars() {
+    const workload = $("#workload").value;
+    // Keep the long-prompt regression in view when adding a custom model.
+    const models = featured.includes(selected) ? featured :
+      [selected, ...featured.slice(0, 4), featured.at(-1)];
+    const spread = CATALOG.spread[workload];
+    const wins = CATALOG.models.filter(m => m.metrics[workload]?.speedup > 1).length;
+    const task = {decode:"generated text faster", prefill_32k:"read long prompts faster", streams4:"delivered higher throughput with four requests"};
+    $("#speedTitle").textContent = `Loom ${task[workload]} on ${wins} of ${spread.n} tested models.`;
+    const value = m => m.metrics[workload]?.speedup;
+    const max = Math.max(1, ...models.map(m => value(m) || 0));
+    $("#speedRows").style.setProperty("--parity", (100 / max) + "%");
+    $("#speedRows").replaceChildren(...models.map(m => {
+      const speed = value(m);
+      const item = node("button", null, "speed-row");
+      item.setAttribute("aria-pressed", String(m === selected));
+      const bar = node("span", null, "speed-track");
+      const fill = node("span");
+      if (speed != null) {
+        fill.style.width = (100 * speed / max) + "%";
+        if (speed < 1) fill.className = "trails";
+      }
+      bar.append(fill);
+      item.append(node("span", m.name), bar, node("strong", fmt(speed, 2, "×")));
+      item.onclick = () => {
+        choose(m);
+        $("#speedRows [aria-pressed=true]").focus({preventScroll:true});
+      };
+      return item;
+    }));
+  }
+  $("#workload").onchange = bars;
+  $("#seePair").onclick = () => go("compare");
+
+  function part(name) {
+    for (const b of $$("[data-part]")) b.setAttribute("aria-pressed", String(name === b.dataset.part));
+    $("#chipNote").textContent = {
+      cpu:"The CPU runs your application and coordinates the work sent to the GPU.",
+      gpu:"For local inference, the Radeon GPU performs many model calculations in parallel.",
+      pool:"A model with 18 GB of weights exceeds 16 GB of dedicated graphics memory. Here the GPU can draw from the larger shared pool."
+    }[name];
+  }
+  for (const b of $$("[data-part]")) b.onclick = () => part(b.dataset.part);
+  part("pool");
+
+  function walk(step) {
+    clearTimeout(walkTimer);
+    const d = selected.metrics.decode, gates = selected.gates.summary;
+    const text = [
+      `Start with ${selected.name} in ${selected.source_checkpoint.quant}. The agent prepares a package that Loom can load.`,
+      `Establish a reference point. In the published test, llama.cpp ROCm generated ${fmt(d.llamacpp, 1)} tokens per second.`,
+      "The agent tries different ways to run the model on the GPU. It checks output quality after each change and keeps improvements that pass.",
+      `Published result · Loom generated ${fmt(d.loom, 1)} tokens per second (${fmt(d.speedup, 2, "×")} relative to llama.cpp ROCm). ${gates.pass ?? "—"} checks passed, ${gates.fail ?? "—"} failed and ${gates["n/a"] ?? "—"} did not apply.`
+    ];
+    $$("#walkSteps button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === step)));
+    $("#walkText").textContent = text[step];
+    $("#walkPlay").textContent = step === 3 ? "Replay walkthrough" : "Play walkthrough";
+  }
+  function playWalk(step = 0) {
+    walk(step);
+    if (step < 3) {
+      $("#walkPlay").textContent = "Pause";
+      walkTimer = setTimeout(() => playWalk(step + 1), 3200);
+    }
+  }
+  let pausedStep = 0;
+  $("#walkPlay").onclick = () => {
+    if ($("#walkPlay").textContent === "Resume") return playWalk(pausedStep);
+    if ($("#walkPlay").textContent !== "Pause") return playWalk();
+    clearTimeout(walkTimer);
+    pausedStep = $$("#walkSteps button").findIndex(b => b.getAttribute("aria-pressed") === "true");
+    $("#walkPlay").textContent = "Resume";
+  };
+  $$("#walkSteps button").forEach((b,i) => b.onclick = () => walk(i));
+
+  function choose(model) {
+    selected = model;
+    if (comparison?.current() !== model) comparison?.selectModel(model);
+    $("#weightModel").selectedIndex = $("#walkModel").selectedIndex = options.indexOf(model);
+    $("#descSelect").value = CATALOG.models.indexOf(model);
+    paintDescriptor(model);
+    const bytes = model.source_checkpoint.size;
+    $("#weightSize").textContent = gb(bytes);
+    $("#memoryTrack div").style.width = Math.min(100, bytes / 128e9 * 100) + "%";
+    $("#weightNote").textContent = bytes ?
+      `The ${model.source_checkpoint.quant} weight files are about ${(bytes / 128e9 * 100).toFixed(1)}% of the installed capacity.` :
+      "The catalog has no file size for this model.";
+    const link = $("#walkEvidence");
+    link.hidden = !model.evidence.url?.startsWith("https://github.com/");
+    if (!link.hidden) link.href = model.evidence.url;
+    bars();
+    walk(0);
+  }
+  for (const sel of [$("#weightModel"), $("#walkModel")]) {
+    options.forEach(m => sel.add(new Option(m.name + " · " + m.source_checkpoint.quant)));
+    sel.onchange = () => choose(options[sel.selectedIndex]);
+  }
+  $("#compareModel").addEventListener("change", () => choose(comparison.current()));
+  $("#descSelect").addEventListener("change", e => {
+    const model = CATALOG.models[e.target.value];
+    if (options.includes(model)) choose(model);
+  });
+  choose(selected);
+  $("#bench").ontoggle = () => {
+    if ($("#bench").open) { drawStrip(); sizeBoard(); }
+  };
+  $("#bursts").ontoggle = renderStatus;
+
+  function pageChanged(screen) {
+    if (screen !== "loop") {
+      clearTimeout(walkTimer);
+      if ($("#walkPlay").textContent === "Pause") $("#walkPlay").textContent = "Play walkthrough";
+    }
+    const detail = $(".screen.is-active .deep:not(#bursts)");
+    $("#more").hidden = !presenter() || !detail;
+    $("#more").setAttribute("aria-pressed", String(!!detail?.open));
+  }
+  function go(page) {
+    if (!touring) history.replaceState(null, "", "#" + page);
+    navigate(page);
+  }
+  function move(delta) {
+    go(pages[(pages.indexOf(active()) + delta + pages.length) % pages.length]);
+  }
+  $$(".tab").forEach(t => t.onclick = () => go(t.dataset.screen));
+  $("#next").onclick = () => move(1);
+  $("#prev").onclick = () => move(-1);
+  $("#more").onclick = () => {
+    const detail = $(".screen.is-active .deep:not(#bursts)");
+    if (!detail) return;
+    detail.open = !detail.open;
+    if (detail.open) detail.scrollIntoView({block:"start"});
+    else window.scrollTo(0,0);
+  };
+  $$(".deep:not(#bursts)").forEach(el => el.addEventListener("toggle", () => pageChanged(active())));
+
+  function resetVisitor() {
+    if (running) return;
+    document.activeElement?.blur();
+    for (const detail of $$("details")) detail.open = false;
+    $("#ask").reset();
+    $("#experiment").reset();
+    $("#workload").selectedIndex = 0;
+    $("#answer").textContent = $("#answerSource").textContent = $("#progress").textContent = "";
+    $("#chatState").className = "";
+    metrics();
+    plot([]);
+    part("pool");
+    comparison?.reset();
+    choose(comparison?.current() || featured[0]);
+    go("inference");
+  }
+  function idle() {
+    clearTimeout(idleTimer);
+    if (presenter() && !touring) idleTimer = setTimeout(resetWhenIdle, 120000);
+  }
+  function resetWhenIdle() {
+    if (running) idleTimer = setTimeout(resetWhenIdle, 1000);
+    else resetVisitor();
+  }
+  function tourPage(index) {
+    navigate(pages[index]);
+    if (index === 0) {
+      clearInterval(sampleTimer);
+      $("#answer").textContent = "";
+      const text = "The CPU and GPU can use the same memory. On this PC, an 18 GB model can share a 128 GB pool with your apps and conversation history.";
+      $("#answerSource").textContent = "Scripted example";
+      $("#chatState").textContent = "Tour simulation · No inference";
+      let n = 0;
+      sampleTimer = setInterval(() => {
+        $("#answer").textContent = text.slice(0, ++n);
+        if (n >= text.length) clearInterval(sampleTimer);
+      }, 32);
+    } else if (index === 1) {
+      comparison?.reset();
+      $("#playComparison").click();
+    } else if (index === 4) playWalk();
+    tourTimer = setTimeout(() => tourPage((index+1) % pages.length), [8000,12000,10000,10000,16000][index]);
+  }
+  function setTour(on) {
+    clearTimeout(tourTimer);
+    clearInterval(sampleTimer);
+    clearTimeout(walkTimer);
+    touring = on;
+    $("#tour").textContent = on ? "Stop tour" : "Auto tour";
+    $("#tour").setAttribute("aria-pressed", String(on));
+    if (on) {
+      resetVisitor();
+      tourPage(0);
+    } else {
+      history.replaceState(null, "", "#" + active());
+      comparison?.pause();
+      $("#answer").textContent = $("#answerSource").textContent = "";
+      if ($("#walkPlay").textContent === "Pause") $("#walkPlay").textContent = "Play walkthrough";
+      renderStatus();
+    }
+    idle();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!touring) return;
+    clearTimeout(tourTimer);
+    clearInterval(sampleTimer);
+    clearTimeout(walkTimer);
+    if (!document.hidden) tourPage(0);
+  });
+  $("#tour").onclick = () => setTour(!touring);
+  $("#visitorReset").onclick = resetVisitor;
+  $("#present").onclick = () => {
+    const on = document.body.classList.toggle("presenting");
+    $("#present").setAttribute("aria-pressed", String(on));
+    $("#present").textContent = on ? "Exit presenter" : "Presenter mode";
+    for (const id of ["tour","visitorReset","fullscreen"]) $("#" + id).hidden = !on;
+    if (!document.fullscreenEnabled) $("#fullscreen").hidden = true;
+    if (!on && document.fullscreenElement) document.exitFullscreen();
+    pageChanged(active());
+    idle();
+  };
+  $("#fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { $("#fullscreen").textContent = "Use browser fullscreen"; }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    $("#fullscreen").textContent = document.fullscreenElement ? "Windowed" : "Fullscreen";
+  });
+  // Only an explicit stop or navigation ends playback. Never turn a tap on
+  // a disabled Generate button into an inference request.
+  for (const event of ["pointerdown","keydown","wheel"]) {
+    document.addEventListener(event, idle, {capture:true, passive:true});
+  }
+  document.addEventListener("click", e => {
+    if (touring && e.isTrusted && !e.target.closest("#tour,#fullscreen")) setTour(false);
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (!presenter() || e.altKey || e.ctrlKey || e.metaKey ||
+        e.target.closest("input,select,textarea,[contenteditable]")) return;
+    if (["ArrowRight","ArrowLeft"].includes(e.key)) {
+      e.preventDefault();
+      if (touring) setTour(false);
+      move(e.key === "ArrowRight" ? 1 : -1);
+    }
+  });
+  return {pageChanged, touring: () => touring};
 }
 
 </script>
@@ -986,21 +1460,21 @@ function median(sorted) {
 }
 
 /* ---------------- tabs ---------------- */
-$$(".tab").forEach((t) => {
-  t.addEventListener("click", () => {
-    $$(".tab").forEach((x) => x.classList.remove("is-active"));
-    $$(".screen").forEach((x) => x.classList.remove("is-active"));
-    t.classList.add("is-active");
-    if (t.dataset.screen !== "compare") comparison?.pause();
-    if (STATUS) renderStatus();
-    if (location.hash === "#compare" && t.dataset.screen !== "compare")
-      history.replaceState(null, "", location.href.split("#")[0]);
-    $("#screen-" + t.dataset.screen).classList.add("is-active");
-    // The strip chart sizes to its container, which is zero-width while the
-    // screen is display:none - so draw it only once the screen is visible.
-    if (CATALOG && t.dataset.screen === "evidence") { drawStrip(); sizeBoard(); }
-  });
-});
+let show;
+function navigate(screen) {
+  const tab = $$(".tab").find(t => t.dataset.screen === screen);
+  if (!tab) return;
+  for (const item of $$(".tab")) {
+    item.classList.toggle("is-active", item === tab);
+    item.setAttribute("aria-current", item === tab ? "page" : "false");
+  }
+  for (const el of $$(".screen")) el.classList.toggle("is-active", el.id === "screen-" + screen);
+  if (screen !== "compare") comparison?.pause();
+  if (screen === "evidence" && $("#bench").open) { drawStrip(); sizeBoard(); }
+  show?.pageChanged(screen);
+  if (STATUS) renderStatus();
+  window.scrollTo(0, 0);
+}
 
 /* ---------------- boot ---------------- */
 async function boot() {
@@ -1027,6 +1501,7 @@ async function boot() {
   renderBoard();
   renderGates();
   comparison = createComparison(CATALOG);
+  show = setupShow();
   startConsole();
 
   $("#footMeta").textContent =
@@ -1084,12 +1559,12 @@ function renderStats() {
   const nW = CATALOG.workloads.length;
   const anySlow = CATALOG.models.filter((m) => m.regressions.length > 0).length;
 
+  $("#speedIntro").textContent = `Published Strix Halo results · ${CATALOG.generated} · Compared with llama.cpp ROCm. Loom trailed on at least one workload for ${anySlow} models.`;
   const stats = [
-    [CATALOG.model_count, "models ported<br>18 architectures"],
-    ["3–4", "days for the first 50 ports<br><a href=\"https://www.phoronix.com/news/AMD-HRX-Loom-Experiment\" target=\"_blank\" rel=\"noopener\">as reported</a>, not measured here"],
-    [p32 ? fmt(p32.median, 2, "×") : "—", "median prefill @32k<br>vs llama.cpp ROCm"],
-    [dec ? fmt(dec.median, 2, "×") : "—", "median decode<br>vs llama.cpp ROCm"],
-    [anySlow, "ports with ≥1 workload<br>still slower than llama.cpp"],
+    [CATALOG.model_count, "Models in the catalog"],
+    [fmt(p32?.median, 2, "×"), "Median speedup reading a long prompt"],
+    [fmt(dec?.median, 2, "×"), "Median generation speedup"],
+    [fmt(dec?.max, 2, "×"), "Best generation speedup"],
   ];
   $("#statRow").innerHTML = stats
     .map(([v, l]) => `<div class="stat"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`)
@@ -1101,7 +1576,7 @@ function renderStats() {
     `${nW} workloads` +
     (partial ? `; the other ${partial} ${partial === 1 ? "is" : "are"} listed unranked with their coverage` : "") +
     `. Speedups above 1.0 favour Loom; below 1.0 llama.cpp is still faster — ` +
-    `<b>both directions are shown</b>, because a benchmark page with no losses is not evidence.`;
+    `the chart includes both outcomes. Prefill measures prompt processing. Decode measures text generation.`;
 }
 
 /* ---------------- 03 strip chart ---------------- */
@@ -1295,7 +1770,8 @@ function meter(name, value, ratio, alt = false) {
   return box;
 }
 function controls() {
-  const disabled = running || STATUS.mode !== "live" || STATUS.probe_running;
+  $("#visitorReset").disabled = $("#tour").disabled = running;
+  const disabled = running || show?.touring() || STATUS.mode !== "live" || STATUS.probe_running;
   for (const id of ["generate", "probeBtn", "scale"]) $("#" + id).disabled = disabled;
   for (const id of ["json", "csv", "clear"]) $("#" + id).disabled = running || !historyRows.length;
   $("#scale").disabled ||= levels().length < 2;
@@ -1306,22 +1782,29 @@ function renderStatus() {
   const label = STATUS.backend || "replay";
   const reason = standalone ? "Standalone replay · Open Performance for published results." :
     "Inference unavailable · " + STATUS.reason + ".";
-  const comparing = $('[data-screen="compare"]').classList.contains("is-active");
-  $("#provMode").textContent = comparing ? "simulation" : label;
-  $("#provenanceBar").classList.toggle("is-live", local && !comparing);
-  $("#provText").textContent = comparing ?
-    "Side by side · Published catalog rates · Scripted output · No local measurements" :
-    !ready ? reason :
-    (label === "simulation" ? "Synthetic responses and timings · No inference" :
-     local ? "Local loom-serve" : "Server identity and hardware unverified") + " · " + STATUS.model;
+  const page = $(".tab.is-active").dataset.screen;
+  const comparing = page === "compare";
+  const teaching = page === "stack" || page === "loop" || (page === "evidence" && !$("#bursts").open);
+  const touring = show?.touring();
+  $("#provMode").textContent = touring || comparing ? "simulation" : teaching ? "published" : label;
+  $("#provenanceBar").classList.toggle("is-live", local && !teaching && !comparing && !touring);
+  $("#provText").textContent = touring ? "Automatic tour · Scripted examples and published data · No inference" :
+    comparing ? "Scripted answer at published speeds · No local measurements" :
+    teaching ? "Strix Halo · Loom catalog " + CATALOG.generated + " · Technology overview" :
+    !ready ? reason : (label === "simulation" ? "Synthetic responses and timings · No inference" :
+    local ? "Local loom-serve" : "Server identity and hardware unverified") + " · " + STATUS.model;
+  $("#liveIntro").textContent = touring ? "A scripted example of a local AI task. Stop the tour to try your own prompt." :
+    !ready ? "Explore a simulated comparison or browse the published results." :
+    label === "simulation" ? "Try the controls with a simulated answer. The system readings come from the demo PC." :
+    local ? "Ask the local model a question and watch the PC work." : "Prompts go to the configured server. Check the endpoint before sending.";
   $("#model").textContent = STATUS.model || "No model connected";
-  $("#kind").textContent = label;
-  $("#kind").classList.toggle("live", local);
+  $("#kind").textContent = touring ? "idle" : label;
+  $("#kind").classList.toggle("live", local && !touring);
   $("#modelInfo").replaceChildren(
     fact("Endpoint", standalone ? "Offline" : STATUS.loom_serve_url),
     fact("Loom version", STATUS.version), fact("Device", STATUS.device),
     fact("GGUF quant", STATUS.quant), fact("Weights", gb(STATUS.weight_bytes)));
-  $(".experiment").hidden = standalone;
+  $("#bursts").hidden = standalone;
   $("#runSource").textContent = ready ? source(STATUS) : reason;
   $("#plan").textContent = ready ?
     "Run once at your chosen concurrency, or warm up once and test " + levels().join(" → ") +
@@ -1363,7 +1846,7 @@ async function sensors() {
 }
 function metrics(d = {}) {
   $("#chatMetrics").replaceChildren(...[
-    ["First content", fmt(d.first, 2, " s")], ["Elapsed", fmt(d.seconds, 2, " s")],
+    ["First text", fmt(d.first, 2, " s")], ["Elapsed", fmt(d.seconds, 2, " s")],
     ["Input / output", num(d.prompt_tokens) + " / " + num(d.completion_tokens)],
     ["End-to-end", fmt(d.rate, 1, " tok/s")]
   ].map(([name, value]) => {
@@ -1386,11 +1869,10 @@ function startConsole() {
       setTimeout(poll, 3000);
     }, 3000);
   }
-  if (location.hash === "#compare") $('[data-screen="compare"]').click();
-  else if (STATUS.mode !== "live") $('[data-screen="evidence"]').click();
-  window.addEventListener("hashchange", () => {
-    if (location.hash === "#compare") $('[data-screen="compare"]').click();
-  });
+  const initial = location.hash.slice(1);
+  navigate($$(".tab").some(t => t.dataset.screen === initial) ? initial :
+    STATUS.mode === "live" ? "inference" : "evidence");
+  window.addEventListener("hashchange", () => navigate(location.hash.slice(1)));
 }
 const presets = [$("#prompt").value,
   "Write a Python function to merge overlapping time intervals. Include two small tests.",

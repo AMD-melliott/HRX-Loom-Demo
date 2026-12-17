@@ -47,21 +47,21 @@ function median(sorted) {
 }
 
 /* ---------------- tabs ---------------- */
-$$(".tab").forEach((t) => {
-  t.addEventListener("click", () => {
-    $$(".tab").forEach((x) => x.classList.remove("is-active"));
-    $$(".screen").forEach((x) => x.classList.remove("is-active"));
-    t.classList.add("is-active");
-    if (t.dataset.screen !== "compare") comparison?.pause();
-    if (STATUS) renderStatus();
-    if (location.hash === "#compare" && t.dataset.screen !== "compare")
-      history.replaceState(null, "", location.href.split("#")[0]);
-    $("#screen-" + t.dataset.screen).classList.add("is-active");
-    // The strip chart sizes to its container, which is zero-width while the
-    // screen is display:none - so draw it only once the screen is visible.
-    if (CATALOG && t.dataset.screen === "evidence") { drawStrip(); sizeBoard(); }
-  });
-});
+let show;
+function navigate(screen) {
+  const tab = $$(".tab").find(t => t.dataset.screen === screen);
+  if (!tab) return;
+  for (const item of $$(".tab")) {
+    item.classList.toggle("is-active", item === tab);
+    item.setAttribute("aria-current", item === tab ? "page" : "false");
+  }
+  for (const el of $$(".screen")) el.classList.toggle("is-active", el.id === "screen-" + screen);
+  if (screen !== "compare") comparison?.pause();
+  if (screen === "evidence" && $("#bench").open) { drawStrip(); sizeBoard(); }
+  show?.pageChanged(screen);
+  if (STATUS) renderStatus();
+  window.scrollTo(0, 0);
+}
 
 /* ---------------- boot ---------------- */
 async function boot() {
@@ -88,6 +88,7 @@ async function boot() {
   renderBoard();
   renderGates();
   comparison = createComparison(CATALOG);
+  show = setupShow();
   startConsole();
 
   $("#footMeta").textContent =
@@ -145,12 +146,12 @@ function renderStats() {
   const nW = CATALOG.workloads.length;
   const anySlow = CATALOG.models.filter((m) => m.regressions.length > 0).length;
 
+  $("#speedIntro").textContent = `Published Strix Halo results · ${CATALOG.generated} · Compared with llama.cpp ROCm. Loom trailed on at least one workload for ${anySlow} models.`;
   const stats = [
-    [CATALOG.model_count, "models ported<br>18 architectures"],
-    ["3–4", "days for the first 50 ports<br><a href=\"https://www.phoronix.com/news/AMD-HRX-Loom-Experiment\" target=\"_blank\" rel=\"noopener\">as reported</a>, not measured here"],
-    [p32 ? fmt(p32.median, 2, "×") : "—", "median prefill @32k<br>vs llama.cpp ROCm"],
-    [dec ? fmt(dec.median, 2, "×") : "—", "median decode<br>vs llama.cpp ROCm"],
-    [anySlow, "ports with ≥1 workload<br>still slower than llama.cpp"],
+    [CATALOG.model_count, "Models in the catalog"],
+    [fmt(p32?.median, 2, "×"), "Median speedup reading a long prompt"],
+    [fmt(dec?.median, 2, "×"), "Median generation speedup"],
+    [fmt(dec?.max, 2, "×"), "Best generation speedup"],
   ];
   $("#statRow").innerHTML = stats
     .map(([v, l]) => `<div class="stat"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`)
@@ -162,7 +163,7 @@ function renderStats() {
     `${nW} workloads` +
     (partial ? `; the other ${partial} ${partial === 1 ? "is" : "are"} listed unranked with their coverage` : "") +
     `. Speedups above 1.0 favour Loom; below 1.0 llama.cpp is still faster — ` +
-    `<b>both directions are shown</b>, because a benchmark page with no losses is not evidence.`;
+    `the chart includes both outcomes. Prefill measures prompt processing. Decode measures text generation.`;
 }
 
 /* ---------------- 03 strip chart ---------------- */
@@ -356,7 +357,8 @@ function meter(name, value, ratio, alt = false) {
   return box;
 }
 function controls() {
-  const disabled = running || STATUS.mode !== "live" || STATUS.probe_running;
+  $("#visitorReset").disabled = $("#tour").disabled = running;
+  const disabled = running || show?.touring() || STATUS.mode !== "live" || STATUS.probe_running;
   for (const id of ["generate", "probeBtn", "scale"]) $("#" + id).disabled = disabled;
   for (const id of ["json", "csv", "clear"]) $("#" + id).disabled = running || !historyRows.length;
   $("#scale").disabled ||= levels().length < 2;
@@ -367,22 +369,29 @@ function renderStatus() {
   const label = STATUS.backend || "replay";
   const reason = standalone ? "Standalone replay · Open Performance for published results." :
     "Inference unavailable · " + STATUS.reason + ".";
-  const comparing = $('[data-screen="compare"]').classList.contains("is-active");
-  $("#provMode").textContent = comparing ? "simulation" : label;
-  $("#provenanceBar").classList.toggle("is-live", local && !comparing);
-  $("#provText").textContent = comparing ?
-    "Side by side · Published catalog rates · Scripted output · No local measurements" :
-    !ready ? reason :
-    (label === "simulation" ? "Synthetic responses and timings · No inference" :
-     local ? "Local loom-serve" : "Server identity and hardware unverified") + " · " + STATUS.model;
+  const page = $(".tab.is-active").dataset.screen;
+  const comparing = page === "compare";
+  const teaching = page === "stack" || page === "loop" || (page === "evidence" && !$("#bursts").open);
+  const touring = show?.touring();
+  $("#provMode").textContent = touring || comparing ? "simulation" : teaching ? "published" : label;
+  $("#provenanceBar").classList.toggle("is-live", local && !teaching && !comparing && !touring);
+  $("#provText").textContent = touring ? "Automatic tour · Scripted examples and published data · No inference" :
+    comparing ? "Scripted answer at published speeds · No local measurements" :
+    teaching ? "Strix Halo · Loom catalog " + CATALOG.generated + " · Technology overview" :
+    !ready ? reason : (label === "simulation" ? "Synthetic responses and timings · No inference" :
+    local ? "Local loom-serve" : "Server identity and hardware unverified") + " · " + STATUS.model;
+  $("#liveIntro").textContent = touring ? "A scripted example of a local AI task. Stop the tour to try your own prompt." :
+    !ready ? "Explore a simulated comparison or browse the published results." :
+    label === "simulation" ? "Try the controls with a simulated answer. The system readings come from the demo PC." :
+    local ? "Ask the local model a question and watch the PC work." : "Prompts go to the configured server. Check the endpoint before sending.";
   $("#model").textContent = STATUS.model || "No model connected";
-  $("#kind").textContent = label;
-  $("#kind").classList.toggle("live", local);
+  $("#kind").textContent = touring ? "idle" : label;
+  $("#kind").classList.toggle("live", local && !touring);
   $("#modelInfo").replaceChildren(
     fact("Endpoint", standalone ? "Offline" : STATUS.loom_serve_url),
     fact("Loom version", STATUS.version), fact("Device", STATUS.device),
     fact("GGUF quant", STATUS.quant), fact("Weights", gb(STATUS.weight_bytes)));
-  $(".experiment").hidden = standalone;
+  $("#bursts").hidden = standalone;
   $("#runSource").textContent = ready ? source(STATUS) : reason;
   $("#plan").textContent = ready ?
     "Run once at your chosen concurrency, or warm up once and test " + levels().join(" → ") +
@@ -424,7 +433,7 @@ async function sensors() {
 }
 function metrics(d = {}) {
   $("#chatMetrics").replaceChildren(...[
-    ["First content", fmt(d.first, 2, " s")], ["Elapsed", fmt(d.seconds, 2, " s")],
+    ["First text", fmt(d.first, 2, " s")], ["Elapsed", fmt(d.seconds, 2, " s")],
     ["Input / output", num(d.prompt_tokens) + " / " + num(d.completion_tokens)],
     ["End-to-end", fmt(d.rate, 1, " tok/s")]
   ].map(([name, value]) => {
@@ -447,11 +456,10 @@ function startConsole() {
       setTimeout(poll, 3000);
     }, 3000);
   }
-  if (location.hash === "#compare") $('[data-screen="compare"]').click();
-  else if (STATUS.mode !== "live") $('[data-screen="evidence"]').click();
-  window.addEventListener("hashchange", () => {
-    if (location.hash === "#compare") $('[data-screen="compare"]').click();
-  });
+  const initial = location.hash.slice(1);
+  navigate($$(".tab").some(t => t.dataset.screen === initial) ? initial :
+    STATUS.mode === "live" ? "inference" : "evidence");
+  window.addEventListener("hashchange", () => navigate(location.hash.slice(1)));
 }
 const presets = [$("#prompt").value,
   "Write a Python function to merge overlapping time intervals. Include two small tests.",

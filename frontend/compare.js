@@ -58,6 +58,7 @@ A watering can rolled out from behind the beans and nudged its wheel. On the han
   select.selectedIndex = Math.max(0, models.findIndex(m => m.name === "Qwen3-Coder-30B-A3B-Instruct"));
   samples.forEach((s, i) => sampleSelect.add(new Option(s.name, i)));
 
+  const initialIndex = select.selectedIndex;
   const lanes = ["loom", "llamacpp"].map(key => {
     const card = document.querySelector("#lane").content.firstElementChild.cloneNode(true);
     const el = selector => card.querySelector(selector);
@@ -150,5 +151,18 @@ A watering can rolled out from behind the beans and nudged its wheel. On the han
   select.onchange = sampleSelect.onchange = reset.onclick = configure;
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   configure();
-  return {pause};
+  return {
+    pause, current: () => models[select.selectedIndex],
+    selectModel(model) {
+      const index = models.indexOf(model);
+      if (index < 0) return;
+      select.selectedIndex = index;
+      configure();
+    },
+    reset() {
+      select.selectedIndex = initialIndex;
+      sampleSelect.selectedIndex = 0;
+      configure();
+    }
+  };
 }
