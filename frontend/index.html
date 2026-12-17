@@ -27,9 +27,10 @@
   </div>
   <nav class="tabs" id="tabs">
     <button class="tab is-active" data-screen="inference"><b>01</b> Live inference</button>
-    <button class="tab" data-screen="evidence"><b>02</b> Performance</button>
-    <button class="tab" data-screen="stack"><b>03</b> Under the hood</button>
-    <button class="tab" data-screen="loop"><b>04</b> The agent loop</button>
+    <button class="tab" data-screen="compare"><b>02</b> Side by side</button>
+    <button class="tab" data-screen="evidence"><b>03</b> Performance</button>
+    <button class="tab" data-screen="stack"><b>04</b> Under the hood</button>
+    <button class="tab" data-screen="loop"><b>05</b> The agent loop</button>
   </nav>
 </header>
 
@@ -67,7 +68,43 @@
   </div>
 </section>
 
-<!-- ================= 01 THE STACK ================= -->
+<section class="screen" id="screen-compare">
+  <div class="race-title">
+    <h2>HRX Loom vs. llama.cpp</h2>
+    <span class="badge">Decode simulation</span>
+  </div>
+  <p class="race-intro">Both sides reveal the same scripted answer at published decode rates. No inference runs here. The clock starts after prompt processing.</p>
+  <div class="panel race-setup">
+    <div class="race-options">
+      <label>Model and quantization<select id="compareModel"></select></label>
+      <label>Sample prompt<select id="compareSample"></select></label>
+      <button id="playComparison" class="btn" disabled>Start comparison</button>
+      <button id="resetComparison" class="secondary" disabled>Reset</button>
+    </div>
+    <div id="comparePrompt"></div>
+  </div>
+  <div class="race-grid" id="lanes"></div>
+  <div class="race-result">
+    <strong id="compareRatio"></strong>
+    <span id="compareState" role="status"></span>
+    <a id="compareEvidence" target="_blank" rel="noopener">Published CI run ↗</a>
+  </div>
+  <p id="compareNote" class="race-intro"></p>
+</section>
+
+<template id="lane">
+  <article class="panel lane">
+    <div class="panel-head"><span class="engine"></span><span class="lane-state"></span></div>
+    <div class="lane-body">
+      <div class="lane-numbers"><span><strong class="decode"></strong> tok/s</span><span class="elapsed"></span></div>
+      <progress aria-label="Simulated output" value="0"></progress>
+      <div class="lane-caption"><span class="produced"></span><span class="duration"></span></div>
+      <pre class="sample-output" tabindex="0"></pre>
+    </div>
+  </article>
+</template>
+
+<!-- ================= THE STACK ================= -->
 <section class="screen" id="screen-stack">
   <div class="screen-head">
     <h2>A model package, not an engine patch.</h2>
@@ -332,6 +369,7 @@
   <span id="footMeta"></span>
 </footer>
 
+<script src="compare.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

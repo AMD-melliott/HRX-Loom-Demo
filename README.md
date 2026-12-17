@@ -59,14 +59,22 @@ repository root. This launcher starts both services and stops its child server o
    Flask. End-to-end rate divides reported output tokens by total elapsed time.
    Stop closes the browser stream. The server may continue processing until it
    detects the disconnect. Prompts and answers are not saved in run history.
-2. **Performance** runs one non-streamed burst or one excluded warmup followed
+2. **[Side by side](http://127.0.0.1:5000/#compare)** plays two scripted
+   responses in the browser. Pick a catalog model and sample, then choose
+   **Start comparison**. Pause, resume, reset or replay the same comparison.
+   The sample text is revealed proportionally to a fixed simulated token budget.
+   Each projected duration is that budget divided by the published decode rate.
+   Prompt processing and first-token latency are excluded. This view stays
+   simulated in every mode, including the standalone file. It sends no
+   inference requests and writes no measurements to history.
+3. **Performance** runs one non-streamed burst or one excluded warmup followed
    by 1, 2, 4 and 8 simultaneous requests up to the worker cap. The input and
    output counts are totals over successful requests. Missing output counts
    suppress both rates. Export the last 20 bursts as JSON or CSV before exiting.
    History is shared across tabs and resets when the app stops. The separate
    catalog covers 51 models and nine workloads, with links to CI runs.
-3. **Under the hood** shows the compile path and published package settings.
-4. **The agent loop** explains porting, measurement, optimization and validation.
+4. **Under the hood** shows the compile path and published package settings.
+5. **The agent loop** explains porting, measurement, optimization and validation.
 
 The backend checks for a nonempty model list and honors `LOOM_MODEL`. The UI
 checks again every three seconds while idle. A Linux IPv4 loopback listener
@@ -100,8 +108,8 @@ Record the file hash, server versions, accelerator backend, context, chat
 template, sampling settings and draft settings. Check both ROCm and Vulkan
 when available. Warm both engines, then alternate isolated runs of the same
 prompt. Use the same output cap and report actual token counts. Concurrent
-execution on one shared GPU would confound the comparison. A future side-by-side
-view can replay the isolated streams with their original timings. Disclose
+execution on one shared GPU would confound the comparison. A future live comparison
+can replay the isolated streams with their original timings. Disclose
 any speculative decoding advantage and retain losses as well as wins.
 
 ## Configuration
@@ -279,6 +287,11 @@ python3 tests/test_demo.py
 Run with the UI dependencies installed. Tests use loopback servers on 5099 and
 8099. Override `DEMO_TEST_PORT` and `DEMO_TEST_STUB_PORT` if needed. Stop any
 simulation on 8099 before testing. No GPU or external endpoint is needed.
+
+For an optional browser check, with Playwright and Chromium installed, run
+`node tests/test_comparison.cjs`. Pass a demo URL as the first argument to test
+the hosted page as well as the standalone file. Set `CHROME_BIN` to use an
+existing Chrome executable.
 
 ## Sources
 

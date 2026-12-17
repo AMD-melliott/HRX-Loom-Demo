@@ -23,6 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def build() -> str:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "styles.css").read_text(encoding="utf-8")
+    compare = (ROOT / "frontend" / "compare.js").read_text(encoding="utf-8")
     js = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
     catalog = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
 
@@ -53,6 +54,7 @@ def build() -> str:
     html = html.replace(
         '<link rel="stylesheet" href="styles.css">',
         "<style>\n" + css + "\n</style>")
+    html = html.replace('<script src="compare.js"></script>', "<script>\n" + compare + "\n</script>")
     html = html.replace(
         '<script src="app.js"></script>',
         "<script>\n" + shim + js + "\n</script>")

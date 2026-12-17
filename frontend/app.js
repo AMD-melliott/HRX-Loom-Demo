@@ -52,6 +52,10 @@ $$(".tab").forEach((t) => {
     $$(".tab").forEach((x) => x.classList.remove("is-active"));
     $$(".screen").forEach((x) => x.classList.remove("is-active"));
     t.classList.add("is-active");
+    if (t.dataset.screen !== "compare") comparison?.pause();
+    if (STATUS) renderStatus();
+    if (location.hash === "#compare" && t.dataset.screen !== "compare")
+      history.replaceState(null, "", location.href.split("#")[0]);
     $("#screen-" + t.dataset.screen).classList.add("is-active");
     // The strip chart sizes to its container, which is zero-width while the
     // screen is display:none - so draw it only once the screen is visible.
@@ -83,6 +87,7 @@ async function boot() {
   renderStats();
   renderBoard();
   renderGates();
+  comparison = createComparison(CATALOG);
   startConsole();
 
   $("#footMeta").textContent =
@@ -356,14 +361,18 @@ function controls() {
   for (const id of ["json", "csv", "clear"]) $("#" + id).disabled = running || !historyRows.length;
   $("#scale").disabled ||= levels().length < 2;
 }
+let comparison;
 function renderStatus() {
   const ready = STATUS.mode === "live", local = STATUS.backend === "local Loom";
   const label = STATUS.backend || "replay";
   const reason = standalone ? "Standalone replay · Open Performance for published results." :
     "Inference unavailable · " + STATUS.reason + ".";
-  $("#provMode").textContent = label;
-  $("#provenanceBar").classList.toggle("is-live", local);
-  $("#provText").textContent = !ready ? reason :
+  const comparing = $('[data-screen="compare"]').classList.contains("is-active");
+  $("#provMode").textContent = comparing ? "simulation" : label;
+  $("#provenanceBar").classList.toggle("is-live", local && !comparing);
+  $("#provText").textContent = comparing ?
+    "Side by side · Published catalog rates · Scripted output · No local measurements" :
+    !ready ? reason :
     (label === "simulation" ? "Synthetic responses and timings · No inference" :
      local ? "Local loom-serve" : "Server identity and hardware unverified") + " · " + STATUS.model;
   $("#model").textContent = STATUS.model || "No model connected";
@@ -438,7 +447,11 @@ function startConsole() {
       setTimeout(poll, 3000);
     }, 3000);
   }
-  if (STATUS.mode !== "live") $('[data-screen="evidence"]').click();
+  if (location.hash === "#compare") $('[data-screen="compare"]').click();
+  else if (STATUS.mode !== "live") $('[data-screen="evidence"]').click();
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#compare") $('[data-screen="compare"]').click();
+  });
 }
 const presets = [$("#prompt").value,
   "Write a Python function to merge overlapping time intervals. Include two small tests.",
