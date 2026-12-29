@@ -8,8 +8,8 @@ inference engine, and where ports are driven by a coding agent via
 The demo has two halves:
 
 - a **browser demo** that runs anywhere, with no GPU, built on the real
-  published loom-fun benchmark catalog (59 Strix Halo models as of
-  2026-12-11, 9 workloads, every charted number linked to the CI run that
+  published loom-fun benchmark catalog (62 Strix Halo models as of
+  2026-12-27, 9 workloads, every charted number linked to the CI run that
   produced it);
 - **runnable scripts** for a real Strix Halo box, so the same UI can show
   measurements from your own hardware instead of published figures.
@@ -129,7 +129,7 @@ committing a refresh.
 ### What is verified
 
 Confirmed against the HRX Loom quickstart, the loom-fun.dev site and the
-`loom-skills` README (rechecked 2026-12-11):
+`loom-skills` README (rechecked 2026-12-27):
 
 - `pip install 'hrx-loom[hf]'`; Python ≥ 3.12; Linux x86-64 glibc ≥ 2.39
   (Ubuntu 24.04+) or Windows 11 Git Bash; developed on gfx1151.
@@ -157,8 +157,8 @@ Confirmed against the HRX Loom quickstart, the loom-fun.dev site and the
   published catalog records further checks per model (kernel tests, logits,
   smoke tests, cold start), which the demo shows separately.
 - The benchmark catalog in `data/catalog.json` is a mechanical extraction of
-  the published `loom-data.js` (generated 2026-12-11; measurements dated
-  2026-11-30 to 2026-12-04; the hrx-loom version per run is not recorded).
+  the published `loom-data.js` (generated 2026-12-27; measurements dated
+  2026-11-30 to 2026-12-22; the hrx-loom version per run is not recorded).
   Nothing in it was authored by hand.
 
 ### What is NOT verified — check before relying on it
@@ -172,7 +172,7 @@ Confirmed against the HRX Loom quickstart, the loom-fun.dev site and the
 - **Version pinning.** `01_install_loom.sh` pins `hrx-loom[hf]==0.3.0`, the
   current release. The loom-fun cards refreshed on `main` from 2026-12-01
   target 0.3.0, and the demo's default card serves on both 0.2.0 and 0.3.0. As
-  of 2026-12-11 one card's quick start still pins 0.2.0 and none use
+  of 2026-12-27 one card's quick start still pins 0.2.0 and none use
   `--parameter_mode=preload`; if an older note or card does, drop that flag on
   0.3.0, because with it `loom-serve` prints `ready` but serves no model
   (`/v1/models` is empty). After upgrading, a package fetched by an
@@ -207,7 +207,7 @@ canonical read — and it is the only one carrying provenance (`date` and a
 GitHub Actions `source.url`). `scripts/build_catalog.py` reads devlab first and
 records which source each number came from.
 
-In the 2026-12-11 data, three models have numbers **only** at the top level,
+In the 2026-12-27 data, four models have numbers **only** at the top level,
 from a `local` run with no CI link. `build_catalog.py` leaves them out
 (`excluded_no_ci`, printed and named on tab 04) until a CI-linked run is
 published, so every charted number links to a CI run.
@@ -243,7 +243,7 @@ does not do. For a real comparison against llama.cpp ROCm, use the
   also publishes a llama.cpp **Vulkan** baseline per model (mostly b12211,
   from its own runs). The catalog does not publish a Loom-vs-Vulkan speedup:
   the demo computes Loom ÷ Vulkan baseline and labels it "derived". Medians
-  on 2026-12-11 (CI-linked Strix Halo numbers): decode 1.18× vs ROCm and
+  on 2026-12-27 (CI-linked Strix Halo numbers): decode 1.19× vs ROCm and
   1.17× vs Vulkan; prefill at 32k 1.63× vs ROCm and 2.05× vs Vulkan. So Vulkan
   is about as fast as ROCm for decode and slower for prefill. Individual
   models differ, and a ROCm-only decode speedup can overstate Loom's lead over

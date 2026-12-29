@@ -1,11 +1,16 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-27",
  "device": {
   "id": "strix-halo",
   "name": "AMD Ryzen AI Max+ 395 (Strix Halo)",
   "spec": "gfx1151, 128 GB unified memory"
  },
  "excluded_other_device": [
+  {
+   "name": "Inkling-2-Mini",
+   "repo": "loom-fun/Inkling-2-Mini-Loom-780M-890M",
+   "primary_device": "gfx1150"
+  },
   {
    "name": "flint-v1.1-int4",
    "repo": "loom-fun/RecursiveSI-flint-v1.1-int4-loom",
@@ -15,6 +20,21 @@
    "name": "Qwen3.8-27B-Quark-AWQ-MXFP4",
    "repo": "loom-fun/amd-Qwen3.8-27B-Quark-AWQ-MXFP4-loom",
    "primary_device": "radeon-r9700"
+  },
+  {
+   "name": "Muse-Glimmer-1.5-30B",
+   "repo": "loom-fun/Muse-Glimmer-1.5-30B-UD-Q4_K_XL-R9700-loom",
+   "primary_device": "radeon-r9700"
+  },
+  {
+   "name": "Qwen4-35B-A3B",
+   "repo": "loom-fun/Qwen4-35B-A3B-Loom-780M-890M",
+   "primary_device": "gfx1150"
+  },
+  {
+   "name": "Qwen4-35B-A3B",
+   "repo": "loom-fun/Qwen4-35B-A3B-UD-IQ4_XS-Loom-780M-890M",
+   "primary_device": "gfx1150"
   }
  ],
  "excluded_no_ci": [
@@ -23,6 +43,12 @@
    "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
    "kind": "local",
    "date": "2026-12-03"
+  },
+  {
+   "name": "NemoChonk-Nano-95B-A7B-Preview",
+   "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+   "kind": "local",
+   "date": "2026-12-20"
   },
   {
    "name": "Qwen3.8-Flash-Next",
@@ -34,14 +60,14 @@
    "name": "Qwen4-35B-A3B",
    "repo": "loom-fun/Qwen4-35B-A3B-UD-Q4_K_XL-loom",
    "kind": "local",
-   "date": "2026-12-11"
+   "date": "2026-12-12"
   }
  ],
  "evidence_dates": {
   "min": "2026-11-30",
-  "max": "2026-12-04"
+  "max": "2026-12-22"
  },
- "model_count": 59,
+ "model_count": 62,
  "workloads": [
   "decode",
   "decode_2k",
@@ -128,63 +154,63 @@
  },
  "spread": {
   "decode": {
-   "n": 55,
+   "n": 56,
    "min": 0.99,
-   "median": 1.18,
+   "median": 1.19,
    "max": 3.93,
    "slower_than_llamacpp": 1
   },
   "decode_2k": {
-   "n": 55,
+   "n": 56,
    "min": 0.93,
    "median": 1.17,
    "max": 3.66,
    "slower_than_llamacpp": 1
   },
   "decode_32k": {
-   "n": 54,
+   "n": 55,
    "min": 0.8,
-   "median": 1.2,
+   "median": 1.21,
    "max": 4.55,
    "slower_than_llamacpp": 10
   },
   "prefill_1k": {
-   "n": 55,
+   "n": 56,
    "min": 1.04,
-   "median": 1.54,
+   "median": 1.52,
    "max": 2.84,
    "slower_than_llamacpp": 0
   },
   "prefill_2k": {
-   "n": 55,
+   "n": 56,
    "min": 1.06,
-   "median": 1.51,
+   "median": 1.52,
    "max": 3.44,
    "slower_than_llamacpp": 0
   },
   "prefill_8k": {
-   "n": 55,
+   "n": 56,
    "min": 1.05,
-   "median": 1.55,
+   "median": 1.54,
    "max": 5.49,
    "slower_than_llamacpp": 0
   },
   "prefill_16k": {
-   "n": 55,
+   "n": 56,
    "min": 1.05,
    "median": 1.55,
    "max": 6.48,
    "slower_than_llamacpp": 0
   },
   "prefill_32k": {
-   "n": 54,
+   "n": 55,
    "min": 1.06,
    "median": 1.63,
    "max": 7.93,
    "slower_than_llamacpp": 0
   },
   "streams4": {
-   "n": 56,
+   "n": 57,
    "min": 1.12,
    "median": 1.29,
    "max": 1.98,
@@ -261,10 +287,10 @@
   "llamacpp-vulkan/b12973": 1
  },
  "gate_tally": {
-  "pass": 764,
-  "n/a": 144,
+  "pass": 777,
+  "n/a": 151,
   "fail": 12,
-  "unknown": 32
+  "unknown": 45
  },
  "gate_failures": [
   {
@@ -347,7 +373,8 @@
  ],
  "gate_keys_unlisted": [],
  "origin_tally": {
-  "devlab": 502
+  "devlab": 511,
+  "summary": 9
  },
  "models": [
   {
@@ -3890,6 +3917,133 @@
     "kind": "devlab",
     "run": "46961473301",
     "url": "https://github.com/loom-fun/loom-skills/actions/runs/46961473301/job/143750521113"
+   }
+  },
+  {
+   "name": "Muse-Glimmer-1.5-30B",
+   "checkpoint": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL",
+   "repo": "loom-fun/Muse-Glimmer-1.5-30B-UD-Q4_K_XL-loom",
+   "license": "apache-2.0",
+   "service": {
+    "kind": "chat",
+    "endpoint": "/v1/chat/completions"
+   },
+   "serve": {
+    "device": "amdgpu",
+    "memory_bytes": 65000000000,
+    "context_tokens": 524288,
+    "rows": 4,
+    "max_tokens": 4096
+   },
+   "source_checkpoint": {
+    "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+    "file": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+    "quant": "UD-Q4_K_XL",
+    "size": 15686273120
+   },
+   "has_drafter": true,
+   "has_projector": false,
+   "features": {
+    "api": "yes",
+    "audio": "n/a",
+    "concurrency": "yes",
+    "context": "yes",
+    "image_input": "no",
+    "max_output_tokens": "yes",
+    "reasoning_effort": "yes",
+    "sampling": "yes",
+    "speculative_decoding": "yes",
+    "thinking": "yes",
+    "tool_calling": "yes"
+   },
+   "metrics": {
+    "decode": {
+     "loom": 44.0,
+     "llamacpp": 30.6,
+     "speedup": 1.44,
+     "origin": "devlab"
+    },
+    "decode_2k": {
+     "loom": 41.6,
+     "llamacpp": 34.6,
+     "speedup": 1.2,
+     "origin": "devlab"
+    },
+    "decode_32k": {
+     "loom": 42.2,
+     "llamacpp": 29.0,
+     "speedup": 1.46,
+     "origin": "devlab"
+    },
+    "prefill_1k": {
+     "loom": 578.1,
+     "llamacpp": 388.1,
+     "speedup": 1.49,
+     "origin": "devlab"
+    },
+    "prefill_2k": {
+     "loom": 600.3,
+     "llamacpp": 396.0,
+     "speedup": 1.52,
+     "origin": "devlab"
+    },
+    "prefill_8k": {
+     "loom": 615.7,
+     "llamacpp": 403.1,
+     "speedup": 1.53,
+     "origin": "devlab"
+    },
+    "prefill_16k": {
+     "loom": 613.8,
+     "llamacpp": 398.4,
+     "speedup": 1.54,
+     "origin": "devlab"
+    },
+    "prefill_32k": {
+     "loom": 591.8,
+     "llamacpp": 384.7,
+     "speedup": 1.54,
+     "origin": "devlab"
+    },
+    "streams4": {
+     "loom": 87.1,
+     "llamacpp": 45.1,
+     "speedup": 1.93,
+     "origin": "devlab"
+    }
+   },
+   "geomean_speedup": 1.507,
+   "measured_workloads": 9,
+   "regressions": [],
+   "llamacpp_build": "b1414",
+   "gates": {
+    "status": {
+     "kernel_tests": "pass",
+     "golden": "pass",
+     "compare": "pass",
+     "vision": "n/a",
+     "consistency": "pass",
+     "spec": "pass",
+     "agent": "pass",
+     "agent_think_off": "n/a",
+     "sampling": "pass",
+     "decision": "n/a",
+     "logits": "pass"
+    },
+    "summary": {
+     "pass": 8,
+     "fail": 0,
+     "unknown": 0,
+     "n/a": 3
+    },
+    "kernel_detail": null
+   },
+   "vulkan": null,
+   "evidence": {
+    "date": "2026-12-22",
+    "kind": "devlab",
+    "run": "51002744787",
+    "url": "https://github.com/loom-fun/loom-skills/actions/runs/51002744787/job/157459613686"
    }
   },
   {
@@ -10375,6 +10529,260 @@
     "kind": "devlab",
     "run": "46934830735",
     "url": "https://github.com/loom-fun/loom-skills/actions/runs/46934830735"
+   }
+  },
+  {
+   "name": "NemoChonk-Nano-95B-A7B-Preview",
+   "checkpoint": "consolidated-00001-of-00004.safetensors",
+   "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-safetensors-loom",
+   "license": "other",
+   "service": {
+    "kind": "chat",
+    "endpoint": "/v1/chat/completions"
+   },
+   "serve": {
+    "device": "amdgpu",
+    "memory_bytes": 82943305152,
+    "context_tokens": 1048576,
+    "rows": 4,
+    "max_tokens": 8192
+   },
+   "source_checkpoint": {
+    "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "file": "consolidated-00001-of-00004.safetensors",
+    "quant": null,
+    "size": 19998636842
+   },
+   "has_drafter": false,
+   "has_projector": true,
+   "features": {
+    "api": "yes",
+    "audio": "unknown",
+    "concurrency": "yes",
+    "context": "yes",
+    "image_input": "yes",
+    "max_output_tokens": "yes",
+    "reasoning_effort": "yes",
+    "sampling": "yes",
+    "speculative_decoding": "yes",
+    "thinking": "yes",
+    "tool_calling": "yes"
+   },
+   "metrics": {
+    "decode": {
+     "loom": 27.8,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "decode_2k": {
+     "loom": 29.4,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "decode_32k": {
+     "loom": 27.5,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "prefill_1k": {
+     "loom": 829.3,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "prefill_2k": {
+     "loom": 1166.5,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "prefill_8k": {
+     "loom": 1307.3,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "prefill_16k": {
+     "loom": 1325.2,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "prefill_32k": {
+     "loom": 1319.6,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    },
+    "streams4": {
+     "loom": 53.7,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": "summary"
+    }
+   },
+   "geomean_speedup": null,
+   "measured_workloads": 0,
+   "regressions": [],
+   "llamacpp_build": null,
+   "gates": {
+    "status": {
+     "kernel_tests": "pass",
+     "golden": "unknown",
+     "compare": "unknown",
+     "vision": "unknown",
+     "consistency": "pass",
+     "spec": "pass",
+     "agent": "pass",
+     "agent_think_off": "n/a",
+     "sampling": "pass",
+     "decision": "n/a",
+     "logits": "unknown"
+    },
+    "summary": {
+     "pass": 5,
+     "fail": 0,
+     "unknown": 4,
+     "n/a": 2
+    },
+    "kernel_detail": null
+   },
+   "vulkan": null,
+   "evidence": {
+    "date": "2026-12-18",
+    "kind": "machine",
+    "run": null,
+    "url": null
+   }
+  },
+  {
+   "name": "Hy4.1-flash",
+   "checkpoint": "Hy4.1-flash-SPARK-4Bit",
+   "repo": "loom-fun/Hy4.1-flash-SPARK-4Bit-loom",
+   "license": "other",
+   "service": {
+    "kind": "chat",
+    "endpoint": "/v1/chat/completions"
+   },
+   "serve": {
+    "device": "amdgpu",
+    "memory_bytes": 107000000000,
+    "context_tokens": 32768,
+    "rows": 4,
+    "max_tokens": 4096
+   },
+   "source_checkpoint": {
+    "repo": "AngelSlim/Hy4.1-flash-GGUF",
+    "file": "Hy4.1-flash-SPARK-4Bit.gguf",
+    "quant": null,
+    "size": 162509777344
+   },
+   "has_drafter": false,
+   "has_projector": false,
+   "features": {
+    "api": "yes",
+    "audio": "n/a",
+    "concurrency": "yes",
+    "context": "yes",
+    "image_input": "no",
+    "max_output_tokens": "yes",
+    "reasoning_effort": "yes",
+    "sampling": "yes",
+    "speculative_decoding": "yes",
+    "thinking": "yes",
+    "tool_calling": "yes"
+   },
+   "metrics": {
+    "decode": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "decode_2k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "decode_32k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "prefill_1k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "prefill_2k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "prefill_8k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "prefill_16k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "prefill_32k": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    },
+    "streams4": {
+     "loom": null,
+     "llamacpp": null,
+     "speedup": null,
+     "origin": null
+    }
+   },
+   "geomean_speedup": null,
+   "measured_workloads": 0,
+   "regressions": [],
+   "llamacpp_build": "b1416",
+   "gates": {
+    "status": {
+     "kernel_tests": "unknown",
+     "golden": "unknown",
+     "compare": "unknown",
+     "vision": "n/a",
+     "consistency": "unknown",
+     "spec": "unknown",
+     "agent": "unknown",
+     "agent_think_off": "unknown",
+     "sampling": "unknown",
+     "decision": "n/a",
+     "logits": "unknown"
+    },
+    "summary": {
+     "pass": 0,
+     "fail": 0,
+     "unknown": 9,
+     "n/a": 2
+    },
+    "kernel_detail": null
+   },
+   "vulkan": null,
+   "evidence": {
+    "date": null,
+    "kind": null,
+    "run": null,
+    "url": null
    }
   },
   {

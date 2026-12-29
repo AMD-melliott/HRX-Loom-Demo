@@ -244,8 +244,10 @@ class TestCatalogInvariants(unittest.TestCase):
             raise unittest.SkipTest("catalog predates the device filter")
 
     def test_single_device(self):
-        excluded = {e["name"] for e in self.cat["excluded_other_device"]}
-        self.assertFalse(excluded & {m["name"] for m in self.cat["models"]})
+        # Compare packages (repo), not names: one model can have a Strix Halo
+        # package that is charted and another package built for a different GPU.
+        excluded = {e["repo"] for e in self.cat["excluded_other_device"]}
+        self.assertFalse(excluded & {m["repo"] for m in self.cat["models"]})
         self.assertEqual(self.cat["device"]["id"], "strix-halo")
 
     def test_tally_counts_only_listed_gates(self):

@@ -6,7 +6,7 @@
    0 and never as 1.0. "No evidence" and "parity with llama.cpp" are different
    claims and the UI must not conflate them. */
 
-/* The skills table in the loom-skills README, as of 2026-12-11. loom-fleet
+/* The skills table in the loom-skills README, as of 2026-12-27. loom-fleet
    merged the former loom-org and loom-improve. */
 const SKILLS = [
   ["loom",           "choose the workflow, apply shared operating rules"],
@@ -31,6 +31,30 @@ let STATUS = null;
 let BASE = "rocm";
 
 /* Speedup for one model and workload against the selected baseline. */
+
+/* One line per model name, not per package: the catalog can hold several
+   packages of the same model for other GPUs (e.g. two gfx1150 builds), and a
+   model can have a Strix Halo package that IS charted alongside an excluded
+   build for another GPU. Say both, so a name never looks shown and hidden. */
+function otherGpuNote(ex) {
+  const byName = new Map();
+  ex.forEach((e) => {
+    const devs = byName.get(e.name) || [];
+    devs.push(e.primary_device || "another GPU");
+    byName.set(e.name, devs);
+  });
+  const list = [...byName].map(([name, devs]) => {
+    const uniq = [...new Set(devs)];
+    const n = devs.length > 1 ? `${devs.length} ` : "";
+    return `${name} (${n}${uniq.join(", ")}${devs.length > 1 ? " builds" : ""})`;
+  });
+  const charted = new Set(CATALOG.models.map((m) => m.name));
+  const both = [...byName.keys()].filter((n) => charted.has(n));
+  return `${ex.length} catalog ${ex.length === 1 ? "package is" : "packages are"} built for another GPU ` +
+    `and left out of these figures: ${list.join(", ")}.` +
+    (both.length ? ` ${both.join(" and ")} also ${both.length === 1 ? "has a Strix Halo package, which is" : "have Strix Halo packages, which are"} included.` : "");
+}
+
 function speedupFor(m, w, base = BASE) {
   if (base === "vulkan")
     return m.vulkan ? m.vulkan.metrics[w].speedup : null;
@@ -207,10 +231,7 @@ function renderCatalogFacts() {
   const d = CATALOG.evidence_dates;
   if ($("#evDates")) $("#evDates").textContent = d ? `${d.min} to ${d.max}` : "—";
   const ex = CATALOG.excluded_other_device || [];
-  if ($("#exclNote")) $("#exclNote").textContent = ex.length
-    ? `${ex.length} catalog ${ex.length === 1 ? "model is" : "models are"} measured on another GPU ` +
-      `(${ex.map((e) => e.name).join(", ")}) and ${ex.length === 1 ? "is" : "are"} left out of these figures.`
-    : "";
+  if ($("#exclNote")) $("#exclNote").textContent = ex.length ? otherGpuNote(ex) : "";
   const nc = CATALOG.excluded_no_ci || [];
   if ($("#noCiNote")) $("#noCiNote").textContent = nc.length
     ? `${nc.length} ${nc.length === 1 ? "model has" : "models have"} numbers only from a local run ` +
@@ -266,7 +287,7 @@ function renderStats() {
     `<b>both directions are shown</b>, because a benchmark page with no losses is not evidence. ` +
     `ROCm is the primary comparison; "vs Vulkan" divides Loom by the catalog's separately published ` +
     `llama.cpp Vulkan baseline.` +
-    (ex.length ? ` ${ex.length} ${ex.length === 1 ? "model" : "models"} measured on another GPU ` +
+    (ex.length ? ` ${ex.length} ${ex.length === 1 ? "package" : "packages"} built for another GPU ` +
                  `${ex.length === 1 ? "is" : "are"} not included` +
                  (nc.length ? `, nor ${nc.length} with no CI-linked run yet` : "") + "." : "");
 }
