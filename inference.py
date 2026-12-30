@@ -62,7 +62,7 @@ def chat(session, url, payload, timeout):
                     if isinstance(text, str) and text:
                         if first is None:
                             first = time.perf_counter() - started
-                        yield event(text=text, first=first)
+                        yield event(text=text, first=first, at=time.perf_counter() - started)
                 if not done or first is None:
                     raise ValueError("Incomplete or empty stream")
             else:

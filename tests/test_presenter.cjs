@@ -30,8 +30,8 @@ async function main() {
       await click("#fullscreen");
       await page.waitForFunction(() => !document.fullscreenElement);
     }
-    await page.selectOption("#workload","prefill_32k");
     assert.equal(await page.locator(".trails").count(), 1);
+    await page.selectOption("#workload","prefill_32k");
     await click(".speed-row:has-text('Ornith-1.5-122B')");
     await click("#next");
     assert.equal(await page.innerText("#weightSize"),"78.9 GB");
@@ -59,7 +59,7 @@ async function main() {
     for (const [ms, name] of [[8100,"compare"],[12000,"evidence"],[10000,"stack"],[10000,"loop"],[16000,"inference"]]) {
       await page.clock.runFor(ms);
       assert.equal(await active(),name);
-      assert.equal(await page.innerText("#provMode").then(s => s.toLowerCase()),"simulation");
+      assert.equal(await page.innerText("#provMode").then(s => s.toLowerCase()),name === "compare" ? "recorded" : "simulation");
     }
     await click("#tour");
     assert.equal(await page.innerText("#answer"),"");

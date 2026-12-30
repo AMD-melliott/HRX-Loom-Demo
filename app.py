@@ -17,6 +17,7 @@ Env vars:
 import json
 import os
 import pathlib
+import queue
 import statistics
 import threading
 import time
@@ -68,7 +69,9 @@ def load_catalog() -> dict:
     if not path.exists():
         return {"error": "data/catalog.json missing - run scripts/build_catalog.py",
                 "models": [], "model_count": 0}
-    return json.loads(path.read_text(encoding="utf-8"))
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    catalog["recordings"] = json.loads((DATA / "recordings.json").read_text())
+    return catalog
 
 
 CATALOG = load_catalog()
@@ -248,18 +251,154 @@ def api_status():
 
 @app.get("/api/catalog")
 def api_catalog():
+    # Only expose an explicitly selected operator recording to LAN visitors.
+    recording = os.environ.get("DEMO_RECORDING")
+    if recording:
+        try:
+            with open(recording, "rb") as f:
+                data = f.read(4_000_001)
+            if len(data) <= 4_000_000:
+                return jsonify({**CATALOG, "recording": json.loads(data)})
+        except (OSError, ValueError):
+            app.logger.warning("Cannot load DEMO_RECORDING")
     return jsonify(CATALOG)
 
 
 @app.get("/api/hardware")
 def api_hardware():
-    return jsonify(hardware())
+    local = hardware()
+    remote = os.environ.get("DEMO_REMOTE_HARDWARE")
+    if remote:
+        local["remote"] = None
+        try:
+            r = _session.get(remote, timeout=(.4, .6), allow_redirects=False)
+            if r.status_code == 200:
+                data = r.json()
+                if isinstance(data, dict) and isinstance(data.get("host"), str):
+                    local["remote"] = {k: data[k] for k in (
+                        "host", "gpu", "power_label", "busy", "watts", "temp", "mhz", "used_gib", "total_gib")
+                        if k in data and isinstance(data[k], (str, int, float))}
+        except (ValueError, requests.RequestException):
+            pass
+    return jsonify(local), {"Cache-Control": "no-store"}
 
 
 def valid_target(body):
     target = body.get("target")
     return target is None or (isinstance(target, list) and len(target) == 2
                               and all(isinstance(x, str) for x in target))
+
+
+# Endpoints are supplied by the operator, never by visitors.
+PAIR = {}
+MULTI = {
+    "email": "Write a friendly customer email in 120 words. Their bicycle repair is ready Friday at 3 pm. Mention pickup, the free safety check and what to bring.",
+    "code": "Write a concise Python function to remove duplicate email addresses while preserving order, ignoring case and surrounding spaces. Include three assert tests.",
+    "summary": "Summarize this project report in three bullets and identify the main risk. We have 86 signups for 100 seats. Room and speakers are confirmed. Catering needs the final headcount by Friday. The AV equipment shipment is delayed until Monday, the day before the event. Morgan will arrange backup equipment by Thursday.",
+    "travel": "Plan a car-free afternoon in San Francisco starting at the Ferry Building. Include a waterfront walk, a snack and an indoor alternative if it rains. Keep it under 150 words."
+}
+
+
+def streams(jobs, sequential=False):
+    events = queue.Queue()
+    stop = threading.Event()
+    start = threading.Barrier(1 if sequential else len(jobs))
+
+    def worker(key, base, model, task):
+        try:
+            payload = dict(model=model, messages=[dict(role="user", content=task["prompt"])],
+                           max_tokens=task["limit"], temperature=0,
+                           chat_template_kwargs={"enable_thinking": False})
+            start.wait(timeout=5)
+            if stop.is_set():
+                return
+            events.put((key, {"started": True, "_time": time.perf_counter()}))
+            for line in chat(_session, base + "/v1/chat/completions", payload, (3, 120)):
+                if stop.is_set():
+                    break
+                data = json.loads(line)
+                if data.get("done") and (not data["first"] or not data["rate"]):
+                    data = {"error": "Missing streamed output or token counts"}
+                if data.get("done"):
+                    data["_time"] = time.perf_counter()
+                events.put((key, data))
+                if "error" in data:
+                    stop.set()
+                    break
+        except Exception:
+            events.put((key, {"error": "Stream interrupted"}))
+            stop.set()
+        finally:
+            events.put((key, None))
+
+    with ThreadPoolExecutor(max_workers=start.parties) as pool:
+        for job in jobs:
+            pool.submit(worker, *job)
+        remaining = len(jobs)
+        starts, ends, counts = [], [], []
+        try:
+            while remaining:
+                key, data = events.get()
+                if data is None:
+                    remaining -= 1
+                    continue
+                if data.get("started"):
+                    starts.append(data.pop("_time"))
+                if data.get("done"):
+                    ends.append(data.pop("_time"))
+                    counts.append(data["completion_tokens"])
+                yield json.dumps(dict(data, lane=key)) + "\n"
+                if "error" in data:
+                    break
+            if len(jobs) == len(counts) == 4:
+                elapsed = max(ends) - min(starts)
+                yield json.dumps(dict(aggregate=sum(counts) / elapsed, elapsed=elapsed,
+                                      tokens=sum(counts))) + "\n"
+        finally:
+            stop.set()
+
+
+def stream_response(jobs, sequential=False):
+    if not _busy.acquire(blocking=False):
+        return jsonify(error="Another run is in progress"), 409
+    response = Response(streams(jobs, sequential), mimetype="application/x-ndjson",
+                        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    response.call_on_close(_busy.release)
+    return response
+
+
+@app.post("/api/compare")
+def api_compare():
+    if not PAIR:
+        return jsonify(error="Live comparison is disabled"), 404
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or body.get("mode", "race") not in ("race", "isolated"):
+        return jsonify(error="Choose a comparison mode"), 400
+    if body.get("task") == "custom":
+        prompt = body.get("prompt")
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8192:
+            return jsonify(error="Enter a prompt of up to 8192 characters"), 400
+        task = dict(prompt=prompt, limit=512)
+    else:
+        task = next((t for t in CATALOG["recordings"] if t["task"] == body.get("task")), None)
+    if not task:
+        return jsonify(error="Choose a task"), 400
+    jobs = [(key, base, model, task) for key, (base, model) in PAIR.items()]
+    return stream_response(jobs, body.get("mode") == "isolated")
+
+
+@app.post("/api/multitask")
+def api_multitask():
+    body = request.get_json(silent=True)
+    if MAX_WORKERS < len(MULTI):
+        return jsonify(error="This demo requires four workers"), 409
+    ok, info = discover_server()
+    if not ok:
+        return jsonify(error=info["reason"]), 503
+    if not isinstance(body, dict) or body.get("target") != [info["model"], info["backend"]]:
+        return jsonify(error="Backend changed. Refresh and try again."), 409
+    return stream_response([(key, LOOM_SERVE_URL, info["model"], dict(prompt=prompt, limit=384))
+                            for key, prompt in MULTI.items()])
 
 
 @app.post("/api/chat")

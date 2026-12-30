@@ -1,9 +1,9 @@
 /* Booth interactions use only the bundled catalog. The tour never submits a form. */
 function setupShow() {
-  const pages = $$(".tab").map(t => t.dataset.screen);
+  const pages = $$(".tab:not([hidden])").map(t => t.dataset.screen);
   const active = () => $(".tab.is-active").dataset.screen;
   const featured = ["Qwen3.5-9B", "gemma-4-12B-it", "Qwen3-Coder-30B-A3B-Instruct",
-    "Ornith-1.5-35B-A3B", "Ornith-1.5-122B", "gemma-4-E2B-it"]
+    "Ornith-1.5-35B-A3B", "Ornith-1.5-122B", "gemma-4-31B-it-qat"]
     .map(name => CATALOG.models.find(m => m.name === name)).filter(Boolean);
   const options = CATALOG.models.filter(m => m.source_checkpoint.quant && m.source_checkpoint.size &&
     m.metrics.decode.loom > 0 && m.metrics.decode.llamacpp > 0).sort((a,b) => a.name.localeCompare(b.name));
@@ -13,7 +13,7 @@ function setupShow() {
 
   function bars() {
     const workload = $("#workload").value;
-    // Keep the long-prompt regression in view when adding a custom model.
+    // Keep the decode regression in view when adding a custom model.
     const models = featured.includes(selected) ? featured :
       [selected, ...featured.slice(0, 4), featured.at(-1)];
     const spread = CATALOG.spread[workload];
@@ -159,6 +159,7 @@ function setupShow() {
     metrics();
     plot([]);
     part("pool");
+    resetMulti();
     comparison?.reset();
     choose(comparison?.current() || featured[0]);
     go("inference");
@@ -168,11 +169,11 @@ function setupShow() {
     if (presenter() && !touring) idleTimer = setTimeout(resetWhenIdle, 120000);
   }
   function resetWhenIdle() {
-    if (running) idleTimer = setTimeout(resetWhenIdle, 1000);
+    if (running || comparison?.busy()) idleTimer = setTimeout(resetWhenIdle, 1000);
     else resetVisitor();
   }
   function tourPage(index) {
-    navigate(pages[index]);
+    navigate(["inference","compare","evidence","stack","loop"][index]);
     if (index === 0) {
       clearInterval(sampleTimer);
       $("#answer").textContent = "";

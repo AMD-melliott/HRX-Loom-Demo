@@ -34,9 +34,10 @@
   <nav class="tabs" id="tabs">
     <button class="tab is-active" data-screen="inference"><b>01</b> Live AI</button>
     <button class="tab" data-screen="compare"><b>02</b> Side by side</button>
-    <button class="tab" data-screen="evidence"><b>03</b> Performance</button>
-    <button class="tab" data-screen="stack"><b>04</b> Why AMD + Loom</button>
-    <button class="tab" data-screen="loop"><b>05</b> Build with Loom</button>
+    <button class="tab" data-screen="multi"><b>03</b> Multitasking</button>
+    <button class="tab" data-screen="evidence"><b>04</b> Performance</button>
+    <button class="tab" data-screen="stack"><b>05</b> Why AMD + Loom</button>
+    <button class="tab" data-screen="loop"><b>06</b> Build with Loom</button>
     <div class="step-controls">
       <button class="secondary" id="more" hidden aria-pressed="false">Technical detail</button>
       <button class="secondary" id="prev" aria-label="Previous page">←</button>
@@ -81,28 +82,63 @@
   </div>
 </section>
 
+<section class="screen" id="screen-multi">
+  <div class="headline multi-head">
+    <div><h2>Four tasks on one PC</h2><p id="multiIntro"></p></div>
+    <button id="multiStart" class="btn" disabled>Start all four</button>
+    <button id="multiStop" class="secondary" hidden>Stop</button>
+  </div>
+  <div class="telemetry" id="multiSensors"></div>
+  <div class="multi-summary">
+    <strong id="multiRate">—</strong> combined tok/s
+    <span id="multiState" role="status">Ready to send four requests together.</span>
+  </div>
+  <div id="multiCards"></div>
+  <p class="fine">Combined throughput uses total output tokens divided by wall time from first request to last completion. Host readings include other activity. The server schedules each task.</p>
+</section>
+
 <section class="screen" id="screen-compare">
   <div class="race-title headline">
-    <h2>HRX Loom vs. llama.cpp</h2>
+    <h2>HRX Loom delivers <strong id="compareRatio"></strong> the output rate of llama.cpp</h2>
+    <strong id="timeSaved" hidden></strong>
     <span class="badge">Decode simulation</span>
   </div>
   <p class="race-intro">Watch the same scripted answer appear at published generation speeds. The clock starts after the prompt is read. No inference runs here.</p>
   <div class="panel race-setup">
     <div class="race-options">
       <label>Model and quantization<select id="compareModel"></select></label>
+      <label class="task-picker">Task<select id="compareSource"></select></label>
       <label>Sample prompt<select id="compareSample"></select></label>
+      <div id="execution" role="group" aria-label="Execution" hidden>
+        <button class="secondary" data-mode="race">Live race</button>
+        <button class="secondary" data-mode="isolated">Live benchmark</button>
+        <button class="secondary" data-mode="recorded">Recorded</button>
+      </div>
       <button id="playComparison" class="btn" disabled>Start comparison</button>
       <button id="resetComparison" class="secondary" disabled>Reset</button>
     </div>
     <div id="comparePrompt"></div>
+    <textarea id="customPrompt" rows="2" maxlength="8192" aria-label="Your comparison prompt" hidden placeholder="Enter the same prompt for both engines. Avoid sensitive information."></textarea>
+    <details id="taskInput" hidden>
+      <summary>Full prompt</summary>
+      <div id="taskText" tabindex="0"></div>
+    </details>
   </div>
+  <div id="raceSensors" class="telemetry" hidden></div>
   <div class="race-grid" id="lanes"></div>
   <div class="race-result">
-    <strong id="compareRatio"></strong>
+    <button id="remeasure" class="secondary" hidden>Measure again</button>
     <span id="compareState" role="status"></span>
+    <button class="secondary" id="expandAnswers" aria-controls="lanes" aria-expanded="false" hidden>Read full answers</button>
     <a id="compareEvidence" target="_blank" rel="noopener">Published CI run ↗</a>
   </div>
   <p id="compareNote" class="race-intro"></p>
+  <details class="deep"><summary>Measurement details and recording import</summary>
+    <button id="publishedMode" class="secondary" hidden>Explore published simulations</button>
+    <p id="compareDetails" style="overflow-wrap:anywhere"></p>
+    <p>Open a JSON file from scripts/capture_pair.py. The recording stays in this browser tab.</p>
+    <input type="file" id="pairFile" accept=".json"><span role="status" id="pairError"></span>
+  </details>
 </section>
 
 <template id="lane">
@@ -110,7 +146,7 @@
     <div class="panel-head"><span class="engine"></span><span class="lane-state"></span></div>
     <div class="lane-body">
       <div class="lane-numbers"><span><strong class="decode"></strong> tok/s</span><span class="elapsed"></span></div>
-      <progress aria-label="Simulated output" value="0"></progress>
+      <progress aria-label="Output progress" value="0"></progress>
       <div class="lane-caption"><span class="produced"></span><span class="duration"></span></div>
       <pre class="sample-output" tabindex="0"></pre>
     </div>
@@ -284,7 +320,7 @@
       <p class="caveat">A gated model may require you to accept its license before the agent can continue.</p>
     </div>
     <div class="panel">
-      <div class="panel-head"><span>nine skills</span><span class="faint">loom-fun/loom-skills</span></div>
+      <div class="panel-head"><span>eleven skills</span><span class="faint">loom-fun/loom-skills</span></div>
       <ul class="skills" id="skillList"></ul>
     </div>
   </div>
@@ -320,24 +356,21 @@
   <div class="panel">
     <div class="panel-head"><span>validation gates across the catalog</span><span class="faint" id="gateMeta"></span></div>
     <p class="panel-lede">A port is only as good as what it is checked against. Each package is
-      graded on up to thirteen gates, most comparing generated tokens directly with llama.cpp.</p>
+      tested for features such as chat, tool use and agreement with reference outputs. Coverage varies by package.</p>
     <div class="gate-grid" id="gateGrid"></div>
     <div id="gateTally" class="gate-tally"></div>
+    <details><summary>Which checks failed?</summary><p id="gateFailures" style="white-space:pre-line"></p></details>
   </div>
 
   <div class="panel">
     <div class="panel-head"><span>what this demo does not show</span></div>
     <ul class="gaps">
       <li><b>No local measurement unless you connect one.</b> Replay shows published benchmarks. Host sensors are separate from inference measurements.</li>
-      <li><b>The catalog snapshot predates hrx-loom 0.2.0.</b> The 2026-11-13 data was captured
-        before the loom-fun cards were promoted to 0.2.0 (2026-11-16/17); current cards may show
-        different figures.</li>
+      <li><b>Published results vary by build.</b> Check the linked run before quoting a speedup.</li>
       <li><b>Host readings cover the entire machine.</b> They cannot isolate the energy used by a single response.</li>
       <li><b>No cold-start or compile-time figures.</b> "Kernels compile in microseconds to
         milliseconds" is the project's claim, not something measured here.</li>
-      <li><b>One llama.cpp baseline.</b> Comparisons use the ROCm backend at the build recorded
-        per model. The published catalog carries no Vulkan numbers; on the model cards, Vulkan is
-        usually the faster llama.cpp backend for decode and the slower one for prefill.</li>
+      <li><b>Baseline matters.</b> Performance uses llama.cpp ROCm. Side by side also offers Vulkan where published.</li>
       <li><b>Tech preview.</b> HRX Loom is labelled a tech preview by AMD. Nothing here should be
         read as a product commitment.</li>
     </ul>
@@ -386,7 +419,7 @@
   <p id="evidenceLede"></p>
   <div class="panel">
     <div class="panel-head">
-      <span>speedup by workload · log scale, centred on parity</span>
+      <span>speedup by workload · log scale, parity at 1×</span>
       <span class="faint">tick = median · hollow = llama.cpp faster</span>
     </div>
     <div id="stripChart" class="chart"></div>
